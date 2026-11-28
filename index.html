@@ -389,6 +389,15 @@ ul.rules li{margin-bottom:8px}
   .toast{ font-size: .82rem; padding: 10px 14px; min-width: 0; }
 }
 
+/* ---- Copyright footer (tambahan) ---- */
+#copyright{
+  text-align: center;
+  font-size: .75rem;
+  color: var(--muted);
+  letter-spacing: .2px;
+  padding: 14px 18px 22px;
+}
+
 </style>
 </head>
 <body>
@@ -399,7 +408,6 @@ ul.rules li{margin-bottom:8px}
 </div>  
 
 <div id="toast-container" aria-live="polite"></div>
-
 
 <!-- ============================ LOGIN ============================ -->
 <section id="screen-login" class="screen active">
@@ -1685,6 +1693,9 @@ function init(){
   tickRealtimeClock();
   setInterval(tickRealtimeClock, 1000);
 
+  /* --- copyright year --- */
+  document.getElementById("copy-year").textContent = new Date().getFullYear();
+
   updateStatBank();
   /* ... sisanya tetap sama ... */
 
@@ -1945,5 +1956,8 @@ document.getElementById("btn-reset-sesi").addEventListener("click", () => {
 
 document.addEventListener("DOMContentLoaded", init);
 </script>
+<footer id="copyright" class="no-print">
+  ©<span id="copy-year"></span> Pinuspixel. All rights reserved.
+</footer>
 </body>
 </html>
