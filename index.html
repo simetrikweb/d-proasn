@@ -1,0 +1,2104 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulasi CAT Profiling ASN (ProASN) — Offline</title>
+<style>
+:root{
+  --navy:#0F2C59;
+  --accent:#1D5D9B;
+  --accent-2:#38BDF8;
+  --bg:#F8FAFC;
+  --line:#E2E8F0;
+  --text:#0F172A;
+  --muted:#64748B;
+  --green:#16A34A;
+  --green-bg:#DCFCE7;
+  --green-bd:#86EFAC;
+  --yellow:#F59E0B;
+  --yellow-bg:#FEF3C7;
+  --yellow-bd:#FCD34D;
+  --red:#DC2626;
+  --red-bg:#FEE2E2;
+  --gray:#CBD5E1;
+  --shadow:0 4px 16px rgba(15,44,89,.08);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+  background:var(--bg);color:var(--text);font-size:15px;line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4{margin:0 0 .5rem;line-height:1.25;color:var(--navy)}
+h1{font-size:1.5rem}h2{font-size:1.2rem}h3{font-size:1.02rem}h4{font-size:.95rem}
+p{margin:0 0 .6rem}
+.muted{color:var(--muted)}
+.mini{font-size:.82rem}
+.hidden{display:none !important}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 18px 60px}
+.wrap-sm{max-width:640px;margin:0 auto;padding:32px 18px 60px}
+
+/* ---------- SCREENS ---------- */
+.screen{display:none}
+.screen.active{display:block}
+
+/* ---------- BRAND ---------- */
+.brandbar{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.logo{
+  width:54px;height:54px;border-radius:14px;flex:none;
+  background:linear-gradient(140deg,var(--navy),var(--accent));
+  color:#fff;display:flex;align-items:center;justify-content:center;
+  font-weight:800;letter-spacing:.5px;font-size:1rem;
+  box-shadow:var(--shadow);
+}
+.logo.small{width:40px;height:40px;border-radius:10px;font-size:.78rem}
+.brandbar h1{font-size:1.32rem;margin:0}
+.brandbar .sub{margin:0;color:var(--muted);font-size:.82rem}
+
+/* ---------- CARD ---------- */
+.card{
+  background:#fff;border:1px solid var(--line);border-radius:14px;
+  padding:22px;box-shadow:var(--shadow);margin-bottom:18px;
+}
+.divider{height:1px;background:var(--line);margin:18px 0}
+
+/* ---------- FORM ---------- */
+.form-grid{display:grid;gap:14px;margin-top:8px}
+label{font-weight:600;font-size:.86rem;color:var(--navy);display:block}
+input[type=text],select,textarea{
+  width:100%;margin-top:6px;padding:11px 13px;border:1.5px solid var(--line);
+  border-radius:10px;font-size:.95rem;font-family:inherit;background:#fff;color:var(--text);
+  transition:.15s;
+}
+input[type=text]:focus,select:focus,textarea:focus{
+  outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(29,93,155,.13);
+}
+textarea{resize:vertical;font-family:ui-monospace,Consolas,monospace;font-size:.8rem;line-height:1.45}
+
+/* ---------- BUTTONS ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  border:1.5px solid transparent;border-radius:10px;padding:11px 18px;
+  font-size:.9rem;font-weight:700;cursor:pointer;font-family:inherit;
+  transition:.15s;background:#fff;color:var(--navy);
+}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.btn-primary:hover:not(:disabled){background:var(--accent);border-color:var(--accent)}
+.btn-ghost{background:#fff;border-color:var(--line);color:var(--navy)}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+.btn-warn{background:var(--yellow-bg);border-color:var(--yellow-bd);color:#92400E}
+.btn-warn:hover{background:#FDE68A}
+.btn-warn.active{background:var(--yellow);border-color:#D97706;color:#fff}
+.btn-danger{background:var(--red-bg);border-color:#FCA5A5;color:#991B1B}
+.btn-danger:hover{background:#FECACA}
+.btn-block{width:100%}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap}
+
+/* ---------- BANNER ---------- */
+.banner{
+  background:#E8F1FA;border:1px solid #B6D3EE;border-radius:12px;
+  padding:14px 16px;margin-bottom:16px;display:flex;gap:12px;
+  align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:.88rem;
+}
+
+/* ---------- RULES ---------- */
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.peserta-chip{
+  background:#fff;border:1px solid var(--line);border-radius:12px;
+  padding:10px 16px;font-size:.82rem;box-shadow:var(--shadow);
+}
+.peserta-chip b{color:var(--navy)}
+ul.rules{margin:0 0 18px;padding-left:20px;font-size:.9rem}
+ul.rules li{margin-bottom:8px}
+.modul-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:18px 0 22px}
+.modul-card{border:1.5px solid var(--line);border-radius:12px;padding:16px;background:#FBFDFF}
+.modul-card .mc-no{
+  display:inline-block;background:var(--navy);color:#fff;font-size:.7rem;
+  font-weight:700;padding:3px 9px;border-radius:99px;letter-spacing:.4px;margin-bottom:8px;
+}
+.modul-card p{font-size:.82rem;color:var(--muted);margin:0 0 10px}
+.mc-meta{display:flex;gap:8px;flex-wrap:wrap;font-size:.74rem;font-weight:700}
+.mc-meta span{background:#E8F1FA;color:var(--accent);padding:3px 9px;border-radius:99px}
+
+/* ---------- EXAM ---------- */
+.exam-header{
+  position:sticky;top:40px;z-index:40;background:var(--navy);color:#fff;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:12px 20px;flex-wrap:wrap;box-shadow:0 3px 14px rgba(15,44,89,.28);
+}
+.eh-left{display:flex;align-items:center;gap:12px;min-width:0}
+.exam-header .logo{background:rgba(255,255,255,.16);box-shadow:none}
+.eh-nama{font-weight:700;font-size:.94rem}
+.eh-meta{font-size:.72rem;opacity:.78;max-width:420px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.eh-center{text-align:center;flex:1;min-width:180px}
+.eh-modul{font-weight:700;font-size:.9rem}
+.eh-progress{font-size:.76rem;opacity:.8}
+.eh-right{text-align:right}
+.timer{
+  font-family:ui-monospace,Consolas,monospace;font-size:1.5rem;font-weight:800;
+  background:rgba(255,255,255,.13);padding:4px 14px;border-radius:10px;letter-spacing:1px;
+  transition:.2s;
+}
+.timer.warning{background:var(--red);color:#fff;animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.62}}
+.timer-label{font-size:.68rem;opacity:.72;letter-spacing:.6px;text-transform:uppercase}
+
+.exam-body{display:grid;grid-template-columns:1fr 320px;gap:18px;align-items:start}
+@media(max-width:940px){.exam-body{grid-template-columns:1fr}}
+
+.soal-card{min-height:380px}
+.soal-nomor{
+  display:inline-block;background:var(--navy);color:#fff;font-size:.74rem;font-weight:700;
+  padding:4px 12px;border-radius:99px;letter-spacing:.4px;margin-bottom:14px;
+}
+.soal-teks{font-size:1.06rem;line-height:1.7;margin-bottom:20px;color:var(--text);font-weight:500}
+.instruksi{
+  font-size:.8rem;background:#E8F1FA;color:var(--accent);border-left:3px solid var(--accent);
+  padding:8px 12px;border-radius:6px;margin-bottom:16px;
+}
+
+.opt{
+  display:flex;gap:13px;align-items:flex-start;padding:14px 16px;
+  border:1.5px solid var(--line);border-radius:11px;background:#fff;
+  cursor:pointer;margin-bottom:10px;transition:.14s;user-select:none;
+}
+.opt:hover{border-color:var(--accent);background:#F3F8FD}
+.opt.selected{border-color:var(--accent);background:#E8F1FA;box-shadow:0 0 0 2px rgba(29,93,155,.16)}
+.opt input{accent-color:var(--accent);width:17px;height:17px;margin-top:3px;flex:none;pointer-events:none}
+.opt-code{
+  font-weight:800;color:var(--accent);min-width:20px;flex:none;
+}
+.opt-text{font-size:.94rem;line-height:1.55}
+
+.soal-actions{
+  display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;
+  margin-top:22px;padding-top:18px;border-top:1px solid var(--line);
+}
+.soal-actions .btn{flex:1 1 auto;min-width:130px}
+
+.nav-card h3{margin-bottom:12px}
+.nav-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:16px}
+.nav-btn{
+  aspect-ratio:1/1;border-radius:9px;border:1.5px solid var(--line);
+  background:#F1F5F9;color:#475569;font-weight:700;font-size:.82rem;
+  cursor:pointer;transition:.13s;font-family:inherit;
+}
+.nav-btn:hover{transform:translateY(-1px);border-color:var(--accent)}
+.nav-btn.dijawab{background:var(--green-bg);border-color:var(--green-bd);color:#166534}
+.nav-btn.ragu{background:var(--yellow-bg);border-color:var(--yellow-bd);color:#92400E}
+.nav-btn.kosong{background:#F1F5F9;border-color:var(--line);color:#475569}
+.nav-btn.aktif{outline:2.5px solid var(--accent);outline-offset:1px}
+.legend{display:grid;gap:7px;font-size:.76rem;color:var(--muted);margin-bottom:16px}
+.legend div{display:flex;align-items:center;gap:8px}
+.dot{width:14px;height:14px;border-radius:4px;border:1.5px solid var(--line);flex:none}
+.dot.d1{background:var(--green-bg);border-color:var(--green-bd)}
+.dot.d2{background:var(--yellow-bg);border-color:var(--yellow-bd)}
+.dot.d3{background:#F1F5F9}
+
+@media (max-width: 600px){
+  .exam-header{ top: 36px; }
+}
+
+/* ---------- RESULT ---------- */
+.result-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.score-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px;margin-bottom:18px}
+.score-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow)}
+.sc-label{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
+.sc-value{font-size:2.3rem;font-weight:800;color:var(--navy);line-height:1.1;margin:6px 0 2px}
+.sc-value span{font-size:1.05rem;color:var(--muted);font-weight:700}
+.sc-sub{font-size:.78rem;color:var(--muted);margin-bottom:10px}
+.bar{height:9px;background:#EEF2F7;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-2));border-radius:99px;transition:width .6s}
+
+.tp-list{display:grid;gap:14px;margin:16px 0}
+.tp-row{display:grid;grid-template-columns:200px 1fr 56px;gap:12px;align-items:center;font-size:.86rem}
+@media(max-width:600px){.tp-row{grid-template-columns:1fr;gap:5px}.tp-row .tp-val{text-align:left}}
+.tp-name{font-weight:600;color:var(--navy)}
+.tp-bar{height:16px;background:#EEF2F7;border-radius:99px;overflow:hidden}
+.tp-bar i{display:block;height:100%;border-radius:99px;transition:width .7s}
+.tp-val{font-weight:800;text-align:right;color:var(--navy)}
+.dominant{background:#E8F1FA;border-left:3px solid var(--accent);padding:11px 14px;border-radius:8px;margin:0}
+
+.nb-wrap{display:grid;grid-template-columns:26px 1fr;grid-template-rows:1fr 26px;gap:6px;margin-top:12px}
+.nb-yaxis{
+  writing-mode:vertical-rl;transform:rotate(180deg);text-align:center;
+  font-size:.74rem;font-weight:700;color:var(--muted);letter-spacing:.5px;
+}
+.nb-xaxis{grid-column:2;text-align:center;font-size:.74rem;font-weight:700;color:var(--muted);letter-spacing:.5px}
+.nb-grid{grid-column:2;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.nb-cell{
+  border:1.5px solid var(--line);border-radius:11px;padding:12px 10px;background:#FBFDFF;
+  min-height:86px;display:flex;flex-direction:column;gap:4px;transition:.15s;
+}
+.nb-cell.on{border-color:var(--accent);background:#E8F1FA;box-shadow:0 0 0 3px rgba(29,93,155,.16)}
+.nb-nama{font-weight:800;font-size:.82rem;color:var(--navy)}
+.nb-desc{font-size:.7rem;color:var(--muted);line-height:1.35}
+.nb-here{margin-top:auto;font-size:.7rem;font-weight:800;color:var(--accent)}
+
+.tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.tab{
+  border:1.5px solid var(--line);background:#fff;color:var(--navy);border-radius:10px;
+  padding:10px 18px;font-weight:700;font-size:.86rem;cursor:pointer;font-family:inherit;transition:.15s;
+}
+.tab.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+
+.rev-item{border-bottom:1px solid var(--line);padding:16px 0}
+.rev-item:last-child{border-bottom:none}
+.rev-q{display:flex;gap:10px;font-weight:600;margin-bottom:10px;font-size:.92rem}
+.rev-no{
+  background:var(--navy);color:#fff;font-size:.72rem;font-weight:700;min-width:24px;height:24px;
+  border-radius:6px;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px;
+}
+.rev-opts{display:grid;gap:6px;margin-left:34px}
+.rev-opt{
+  border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:.84rem;
+  background:#fff;display:flex;gap:8px;align-items:center;flex-wrap:wrap;
+}
+.rev-opt.key{border-color:var(--green-bd);background:var(--green-bg)}
+.rev-opt.chosen{border-color:var(--accent);box-shadow:0 0 0 2px rgba(29,93,155,.14)}
+.badge{
+  font-size:.68rem;font-weight:700;background:#EEF2F7;color:var(--muted);
+  padding:1px 8px;border-radius:99px;margin-left:auto;
+}
+.badge.dim{background:#E8F1FA;color:var(--accent)}
+.tag-user{font-size:.66rem;font-weight:800;color:#fff;background:var(--accent);padding:1px 8px;border-radius:99px}
+.rev-pembahasan{
+  margin:10px 0 0 34px;font-size:.82rem;background:#F8FAFC;border-left:3px solid var(--accent);
+  padding:9px 13px;border-radius:6px;color:#334155;
+}
+
+/* ---------- MODAL ---------- */
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(15,44,89,.5);backdrop-filter:blur(2px);
+  display:flex;align-items:center;justify-content:center;padding:20px;z-index:100;
+}
+.modal{
+  background:#fff;border-radius:16px;padding:24px;max-width:720px;width:100%;
+  max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(15,44,89,.35);
+}
+.modal h3{margin-bottom:6px}
+.modal .btn-row{margin-top:14px}
+.code-hint{
+  background:#0F2C59;color:#C7E0F4;font-size:.72rem;line-height:1.5;border-radius:10px;
+  padding:14px;overflow:auto;max-height:230px;margin-top:12px;
+  font-family:ui-monospace,Consolas,monospace;
+}
+
+/* ---------- MISC ---------- */
+.kv{display:flex;gap:6px;flex-wrap:wrap;font-size:.82rem;color:var(--muted)}
+.kv b{color:var(--navy)}
+
+/* ---------- PRINT ---------- */
+@media print{
+  body{background:#fff;font-size:11pt}
+  .no-print{display:none !important}
+  .exam-header{display:none !important}
+  .tab-panel{display:block !important}
+  .card{box-shadow:none;border:1px solid #ccc;break-inside:avoid;page-break-inside:avoid}
+  .wrap{max-width:100%;padding:0}
+  .rev-item{break-inside:avoid}
+  .nb-cell.on{background:#E8F1FA !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .bar i,.tp-bar i{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+/* ---- Real-time clock: bilah atas sticky (tambahan) ---- */
+#realtime-clock{
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  height: 40px;
+  background: var(--navy);
+  color: #fff;
+  padding: 0 20px;
+  display: flex;
+  justify-content: flex-start;
+  gap: 18px;
+  align-items: center;
+  box-shadow: 0 2px 10px rgba(15,44,89,.25);
+  font-size: .85rem;
+}
+#realtime-clock .rc-time{
+  font-size: .82rem;
+  font-weight: 400;
+  letter-spacing: .2px;
+  opacity: .9;
+}
+#realtime-clock .rc-date{
+  font-size: .82rem;
+  opacity: .9;
+  letter-spacing: .2px;
+}
+@media (max-width: 600px){
+  #realtime-clock{
+    height: 36px;
+    padding: 0 12px;
+    gap: 10px;
+  }
+  #realtime-clock .rc-time{ font-size: .7rem; }
+  #realtime-clock .rc-date{ font-size: .7rem; }
+}
+
+/* ---- Toast notifications (tambahan) ---- */
+#toast-container{
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 200;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 8px;
+  pointer-events: none;
+  width: max-content;
+  max-width: calc(100% - 32px);
+}
+.toast{
+  background: #fff;
+  border: 1.5px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: 10px;
+  padding: 12px 18px;
+  box-shadow: 0 8px 24px rgba(15,44,89,.18);
+  font-size: .88rem;
+  color: var(--text);
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  pointer-events: auto;
+  cursor: pointer;
+  animation: toastIn .25s ease-out;
+  min-width: 260px;
+  max-width: 480px;
+}
+.toast.hide{ animation: toastOut .2s ease-in forwards; }
+.toast-icon{ font-size: 1.1rem; line-height: 1.2; flex: none; }
+.toast-msg{ line-height: 1.4; word-break: break-word; }
+.toast.success{ border-left-color: var(--green); }
+.toast.error{ border-left-color: var(--red); }
+.toast.warning{ border-left-color: var(--yellow); }
+.toast.info{ border-left-color: var(--accent); }
+@keyframes toastIn{
+  from{ opacity: 0; transform: translateY(12px); }
+  to{ opacity: 1; transform: translateY(0); }
+}
+@keyframes toastOut{
+  to{ opacity: 0; transform: translateY(8px); }
+}
+@media (max-width: 600px){
+  #toast-container{ bottom: 12px; }
+  .toast{ font-size: .82rem; padding: 10px 14px; min-width: 0; }
+}
+
+/* ---- Copyright footer (tambahan) ---- */
+#copyright{
+  text-align: center;
+  font-size: .75rem;
+  color: var(--muted);
+  letter-spacing: .2px;
+  padding: 14px 18px 22px;
+}
+
+/* ---- Pengaturan waktu subtes (tambahan) ---- */
+.waktu-input{
+  width:100%;margin-top:6px;padding:11px 13px;border:1.5px solid var(--line);
+  border-radius:10px;font-size:.95rem;font-family:inherit;background:#fff;color:var(--text);
+  transition:.15s;
+}
+.waktu-input:focus{
+  outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(29,93,155,.13);
+}
+
+</style>
+</head>
+<body>
+<!-- Real-time clock (tambahan) -->
+<div id="realtime-clock" class="no-print" aria-live="polite">
+  <div class="rc-date" id="rc-date">Memuat…</div>
+  <div class="rc-time" id="rc-time">--:--:--</div>
+</div>  
+
+<div id="toast-container" aria-live="polite"></div>
+
+<!-- ============================ LOGIN ============================ -->
+<section id="screen-login" class="screen active">
+  <div class="wrap-sm">
+    <div class="brandbar">
+      <div class="logo">CAT</div>
+      <div>
+        <h1>Simulasi CAT Profiling ASN</h1>
+        <p class="sub">ProASN · Computer Assisted Test · Mode Offline</p>
+      </div>
+    </div>
+
+    <div id="resume-banner" class="banner hidden"></div>
+
+    <div class="card">
+      <h2>Registrasi Peserta Simulasi</h2>
+      <p class="muted mini">Data peserta hanya disimpan secara lokal di perangkat Anda (LocalStorage). Tidak ada data yang dikirim ke server.</p>
+
+      <form id="form-login" class="form-grid">
+        <label>Nama Lengkap
+          <input id="in-nama" type="text" required autocomplete="off" placeholder="Contoh: Andi Prasetyo, S.Kom.">
+        </label>
+<label>NIP (18 digit)
+  <div style="display:flex;gap:8px;margin-top:6px">
+    <input id="in-nip" type="text" inputmode="numeric" maxlength="18" required autocomplete="off" placeholder="Contoh: 199001012015011001" style="margin-top:0">
+    <button type="button" id="btn-acak-nip" class="btn btn-ghost" title="Acak NIP" style="padding:0 14px;flex:none">🎲</button>
+  </div>
+</label>
+        <label>Instansi / Unit Kerja
+          <input id="in-instansi" type="text" required autocomplete="off" placeholder="Contoh: Dinas Pendidikan Kabupaten Sleman">
+        </label>
+        <label>Jenjang Jabatan
+          <select id="in-jenjang">
+            <option>Pelaksana</option>
+            <option>Fungsional</option>
+            <option>Administrator / Pengawas</option>
+          </select>
+        </label>
+        <button class="btn btn-primary btn-block" type="submit">Mulai Ujian</button>
+      </form>
+
+      <div class="divider"></div>
+
+<div class="btn-row">
+  <button id="btn-bank" class="btn btn-ghost" type="button">Bank Soal</button>
+  <button id="btn-pengaturan-waktu" class="btn btn-ghost" type="button">Pengaturan Waktu</button>
+  <button id="btn-reset-sesi" class="btn btn-ghost hidden" type="button">Reset Sesi</button>
+</div>
+      <p class="mini muted" id="stat-bank" style="margin-top:12px"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ RULES ============================ -->
+<section id="screen-rules" class="screen">
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brandbar" style="margin:0">
+        <div class="logo">CAT</div>
+        <div>
+          <h1 style="font-size:1.15rem">ProASN</h1>
+          <p class="sub">Simulasi CAT Profiling ASN</p>
+        </div>
+      </div>
+      <div class="peserta-chip" id="rules-peserta"></div>
+    </div>
+
+    <div class="card">
+      <h2>Tata Tertib &amp; Overview Modul</h2>
+      <ul class="rules">
+        <li>Ujian terdiri atas <b>4 subtes</b> yang dikerjakan <b>secara berurutan</b>: Modul 1 → Modul 2 → Modul 3 → Modul 4.</li>
+        <li>Anda <b>tidak dapat kembali</b> ke subtes yang sudah selesai atau yang waktunya telah habis.</li>
+        <li>Setiap subtes memiliki <b>countdown timer</b> sendiri. Jika waktu habis, sistem <b>otomatis menyimpan jawaban</b> dan berpindah ke subtes berikutnya.</li>
+        <li>Semua jawaban <b>tersimpan otomatis</b> di perangkat Anda setiap kali diklik — aman jika halaman tidak sengaja ter-refresh.</li>
+        <li>Gunakan tombol <b>Ragu-ragu</b> untuk menandai soal (kotak navigasi berwarna kuning) agar mudah ditinjau kembali dalam subtes yang sama.</li>
+        <li>Tombol <b>Selesai Subtes Ini</b> akan mengakhiri subtes aktif lebih awal. Pastikan seluruh jawaban sudah diperiksa.</li>
+        <li>Skor akhir dan laporan profiling ditampilkan setelah Modul 4 selesai.</li>
+      </ul>
+
+      <div class="modul-grid" id="rules-modul"></div>
+
+      <button id="btn-mulai-ujian" class="btn btn-primary btn-block" style="padding:14px">Mulai Ujian Sekarang</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ EXAM ============================ -->
+<section id="screen-exam" class="screen">
+  <header class="exam-header">
+    <div class="eh-left">
+      <div class="logo small">CAT</div>
+      <div>
+        <div class="eh-nama" id="eh-nama"></div>
+        <div class="eh-meta" id="eh-meta"></div>
+      </div>
+    </div>
+    <div class="eh-center">
+      <div class="eh-modul" id="eh-modul"></div>
+      <div class="eh-progress" id="eh-progress"></div>
+    </div>
+    <div class="eh-right">
+      <div class="timer" id="timer">00:00</div>
+      <div class="timer-label">Sisa Waktu</div>
+    </div>
+  </header>
+
+  <main class="exam-body wrap">
+    <div class="card soal-card">
+      <div class="soal-nomor" id="soal-nomor"></div>
+      <div class="instruksi" id="instruksi"></div>
+      <div class="soal-teks" id="soal-teks"></div>
+      <div class="opsi-list" id="opsi-list"></div>
+      <div class="soal-actions">
+        <button id="btn-prev" class="btn btn-ghost" type="button">← Sebelumnya</button>
+        <button id="btn-ragu" class="btn btn-warn" type="button">Ragu-ragu</button>
+        <button id="btn-next" class="btn btn-primary" type="button">Simpan &amp; Lanjutkan →</button>
+      </div>
+    </div>
+
+    <aside class="card nav-card">
+      <h3>Navigasi Soal</h3>
+      <div class="nav-grid" id="nav-grid"></div>
+      <div class="legend">
+        <div><span class="dot d3"></span> Belum dijawab</div>
+        <div><span class="dot d1"></span> Sudah dijawab</div>
+        <div><span class="dot d2"></span> Ragu-ragu</div>
+      </div>
+      <button id="btn-selesai-subtes" class="btn btn-danger btn-block" type="button">Selesai Subtes Ini</button>
+    </aside>
+  </main>
+</section>
+
+<!-- ============================ RESULT ============================ -->
+<section id="screen-result" class="screen">
+  <div class="wrap">
+    <div class="result-head">
+      <div>
+        <h1>Laporan Hasil Profiling ASN</h1>
+        <p class="muted mini" id="res-meta"></p>
+      </div>
+      <div class="btn-row no-print">
+        <button class="btn btn-primary" id="btn-print" type="button">Cetak Laporan Hasil</button>
+        <button class="btn btn-ghost" id="btn-reset" type="button">Reset / Ulangi Ujian</button>
+      </div>
+    </div>
+
+    <div class="tabs no-print">
+      <button class="tab active" data-tab="ringkasan" type="button">Ringkasan &amp; Pemetaan</button>
+      <button class="tab" data-tab="pembahasan" type="button">Pembahasan Lengkap</button>
+    </div>
+
+    <div class="tab-panel" id="panel-ringkasan"></div>
+    <div class="tab-panel hidden" id="panel-pembahasan"></div>
+  </div>
+</section>
+
+<!-- ============================ MODALS ============================ -->
+<div class="modal-backdrop hidden" id="modal-bank">
+  <div class="modal">
+    <h3>Bank Soal — Import / Export JSON</h3>
+    <p class="muted mini">Import akan <b>menambahkan (append)</b> soal baru ke bank soal lokal <b>tanpa menghapus</b> soal bawaan. Key yang didukung: <code>potensi</code>, <code>mansoskul</code>, <code>literasi_digital</code>, <code>preferensi_karier</code>.</p>
+
+    <div class="btn-row">
+      <button class="btn btn-ghost" id="btn-pilih-file" type="button">Pilih File JSON…</button>
+      <button class="btn btn-ghost" id="btn-export-all" type="button">Export Seluruh Bank</button>
+      <button class="btn btn-ghost" id="btn-export-custom" type="button">Export Soal Tambahan</button>
+      <button class="btn btn-danger" id="btn-hapus-custom" type="button">Hapus Soal Tambahan</button>
+    </div>
+    <input type="file" id="file-json" accept=".json,application/json" class="hidden">
+
+    <label style="margin-top:16px">Atau tempel kode JSON di sini
+      <textarea id="ta-json" rows="10" placeholder='{"potensi":[...], "mansoskul":[...], "literasi_digital":[...], "preferensi_karier":[...]}'></textarea>
+    </label>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" id="btn-import-teks" type="button">Import dari Teks</button>
+      <button class="btn btn-ghost" data-close type="button">Tutup</button>
+    </div>
+
+    <h4 style="margin-top:20px">Contoh Struktur JSON yang Valid</h4>
+    <pre class="code-hint" id="hint-json"></pre>
+  </div>
+</div>
+
+<div class="modal-backdrop hidden" id="modal-konfirmasi">
+  <div class="modal" style="max-width:460px">
+    <h3 id="konf-judul">Konfirmasi</h3>
+    <p id="konf-pesan" class="muted"></p>
+    <div class="btn-row" style="justify-content:flex-end">
+      <button class="btn btn-ghost" id="konf-batal" type="button">Batal</button>
+      <button class="btn btn-primary" id="konf-ok" type="button">Ya, Lanjutkan</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop hidden" id="modal-waktu">
+  <div class="modal" style="max-width:520px">
+    <h3>Pengaturan Waktu Subtes</h3>
+    <p class="muted mini">Atur durasi pengerjaan (dalam menit) untuk masing-masing subtes. Pengaturan diterapkan pada sesi ujian berikutnya. Rentang: 1–180 menit.</p>
+
+    <div style="display:grid;gap:12px;margin-top:14px">
+      <label>Modul 1 — Tes Potensi
+        <input type="number" id="waktu-potensi" class="waktu-input" min="1" max="180" step="1" inputmode="numeric">
+      </label>
+      <label>Modul 2 — Mansoskul
+        <input type="number" id="waktu-mansoskul" class="waktu-input" min="1" max="180" step="1" inputmode="numeric">
+      </label>
+      <label>Modul 3 — Literasi Digital
+        <input type="number" id="waktu-literasi_digital" class="waktu-input" min="1" max="180" step="1" inputmode="numeric">
+      </label>
+      <label>Modul 4 — Preferensi Karier
+        <input type="number" id="waktu-preferensi_karier" class="waktu-input" min="1" max="180" step="1" inputmode="numeric">
+      </label>
+    </div>
+
+    <div class="btn-row" style="margin-top:16px">
+      <button class="btn btn-primary" id="btn-simpan-waktu" type="button">Simpan Pengaturan</button>
+      <button class="btn btn-ghost" id="btn-reset-waktu" type="button">Kembalikan Default</button>
+      <button class="btn btn-ghost" data-close type="button">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   1. DATA BAWAAN (BUILT-IN BANK SOAL)
+   ===================================================================== */
+const DEFAULT_BANK = {
+  potensi: [
+    { id:"P01", teks:"DOKTER : RUMAH SAKIT = GURU : ...",
+      opsi:[{kode:"A",teks:"Murid",skor:0},{kode:"B",teks:"Sekolah",skor:1},
+            {kode:"C",teks:"Papan Tulis",skor:0},{kode:"D",teks:"Buku Pelajaran",skor:0}],
+      pembahasan:"Hubungan yang tepat adalah profesi : tempat kerja utama. Dokter bekerja di rumah sakit, guru bekerja di sekolah." },
+
+    { id:"P02", teks:"GURU : MENGAJAR = PETANI : ...",
+      opsi:[{kode:"A",teks:"Sawah",skor:0},{kode:"B",teks:"Menanam",skor:1},
+            {kode:"C",teks:"Padi",skor:0},{kode:"D",teks:"Cangkul",skor:0}],
+      pembahasan:"Hubungan yang tepat adalah profesi : aktivitas utama. Guru mengajar, petani menanam. Sawah adalah tempat, padi adalah hasil, cangkul adalah alat." },
+
+    { id:"P03", teks:"Semua pegawai yang disiplin selalu hadir tepat waktu. Budi adalah pegawai yang disiplin. Kesimpulan yang paling tepat adalah ...",
+      opsi:[{kode:"A",teks:"Budi mungkin hadir tepat waktu",skor:0},
+            {kode:"B",teks:"Budi selalu hadir tepat waktu",skor:1},
+            {kode:"C",teks:"Budi tidak selalu hadir tepat waktu",skor:0},
+            {kode:"D",teks:"Tidak dapat disimpulkan",skor:0}],
+      pembahasan:"Silogisme kategoris (modus ponens): Premis mayor 'Semua pegawai disiplin selalu hadir tepat waktu', premis minor 'Budi pegawai disiplin', maka kesimpulan pasti: Budi selalu hadir tepat waktu." },
+
+    { id:"P04", teks:"Jika hujan turun, maka jalan menjadi basah. Saat ini jalan tidak basah. Kesimpulan yang tepat adalah ...",
+      opsi:[{kode:"A",teks:"Hujan turun",skor:0},{kode:"B",teks:"Tidak hujan",skor:1},
+            {kode:"C",teks:"Jalan akan basah nanti",skor:0},{kode:"D",teks:"Tidak dapat disimpulkan",skor:0}],
+      pembahasan:"Modus tollens: p → q, ¬q, maka ¬p. Karena jalan tidak basah (¬q), maka hujan tidak turun (¬p)." },
+
+    { id:"P05", teks:"Lanjutkan deret berikut: 3, 6, 11, 18, 27, ...",
+      opsi:[{kode:"A",teks:"36",skor:0},{kode:"B",teks:"38",skor:1},
+            {kode:"C",teks:"40",skor:0},{kode:"D",teks:"42",skor:0}],
+      pembahasan:"Selisih antarsuku bertambah 2: +3, +5, +7, +9, maka selisih berikutnya +11. 27 + 11 = 38." },
+
+    { id:"P06", teks:"Lanjutkan deret berikut: 1, 1, 2, 3, 5, 8, 13, ...",
+      opsi:[{kode:"A",teks:"20",skor:0},{kode:"B",teks:"21",skor:1},
+            {kode:"C",teks:"22",skor:0},{kode:"D",teks:"24",skor:0}],
+      pembahasan:"Deret Fibonacci: setiap suku adalah jumlah dua suku sebelumnya. 8 + 13 = 21." },
+
+    { id:"P07", teks:"Lanjutkan deret huruf berikut: A, C, F, J, O, ...",
+      opsi:[{kode:"A",teks:"T",skor:0},{kode:"B",teks:"U",skor:1},
+            {kode:"C",teks:"V",skor:0},{kode:"D",teks:"W",skor:0}],
+      pembahasan:"Lompatan huruf bertambah satu setiap langkah: +2 (A→C), +3 (C→F), +4 (F→J), +5 (J→O), maka +6 (O→U)." },
+
+    { id:"P08", teks:"Empat pegawai (P, Q, R, S) akan diurutkan dalam satu barisan. Q harus berada sebelum R, dan S harus berada setelah R. Jika P berada di urutan pertama, urutan yang mungkin adalah ...",
+      opsi:[{kode:"A",teks:"P, Q, R, S",skor:1},{kode:"B",teks:"P, R, Q, S",skor:0},
+            {kode:"C",teks:"P, S, Q, R",skor:0},{kode:"D",teks:"P, Q, S, R",skor:0}],
+      pembahasan:"Syarat: Q sebelum R, dan S setelah R → urutan yang memenuhi adalah Q, R, S. Dengan P di posisi pertama, urutan sahih: P, Q, R, S." },
+
+    { id:"P09", teks:"Dalam suatu prosedur, Modul 1 wajib diselesaikan sebelum Modul 2. Rina telah menyelesaikan Modul 2. Kesimpulan yang paling tepat adalah ...",
+      opsi:[{kode:"A",teks:"Rina pasti telah menyelesaikan Modul 1",skor:1},
+            {kode:"B",teks:"Rina belum menyelesaikan Modul 1",skor:0},
+            {kode:"C",teks:"Rina tidak mengerjakan Modul 1",skor:0},
+            {kode:"D",teks:"Rina mengerjakan Modul 2 lebih dahulu",skor:0}],
+      pembahasan:"Karena Modul 1 merupakan prasyarat yang wajib diselesaikan sebelum Modul 2, selesainya Modul 2 menyiratkan Modul 1 telah diselesaikan." },
+
+    { id:"P10", teks:"Jika 5 pegawai dapat menyelesaikan 5 laporan dalam 5 hari, maka 10 pegawai akan menyelesaikan 10 laporan dalam ... hari.",
+      opsi:[{kode:"A",teks:"2 hari",skor:0},{kode:"B",teks:"5 hari",skor:1},
+            {kode:"C",teks:"10 hari",skor:0},{kode:"D",teks:"20 hari",skor:0}],
+      pembahasan:"Laju 1 pegawai = 1 laporan / 5 hari. 10 pegawai = 2 laporan per hari. Untuk 10 laporan dibutuhkan 10 ÷ 2 = 5 hari." },
+
+    { id:"P11", teks:"Lanjutkan deret berikut: 4, 9, 16, 25, ...",
+      opsi:[{kode:"A",teks:"30",skor:0},{kode:"B",teks:"34",skor:0},
+            {kode:"C",teks:"36",skor:1},{kode:"D",teks:"49",skor:0}],
+      pembahasan:"Deret bilangan kuadrat: 2², 3², 4², 5², maka suku berikutnya 6² = 36." },
+
+    { id:"P12", teks:"RAMAI : SEPI = TINGGI : ...",
+      opsi:[{kode:"A",teks:"Panjang",skor:0},{kode:"B",teks:"Rendah",skor:1},
+            {kode:"C",teks:"Besar",skor:0},{kode:"D",teks:"Luas",skor:0}],
+      pembahasan:"Hubungan antonim (lawan kata). Lawan dari ramai adalah sepi, lawan dari tinggi adalah rendah." }
+  ],
+
+  mansoskul: [
+    { id:"M01", teks:"Anda ditugaskan mendadak oleh atasan untuk menyelesaikan laporan yang harus selesai hari ini, padahal Anda sudah memiliki agenda kegiatan lain yang juga penting. Sikap Anda ...",
+      opsi:[
+        {kode:"A",teks:"Menyelesaikan laporan tersebut sambil menunda agenda lain, serta menginformasikan dan menjadwalkan ulang agenda tersebut kepada pihak terkait.",skor:4},
+        {kode:"B",teks:"Menyelesaikan laporan tersebut, namun tetap menjalankan agenda lain secara bersamaan sebisanya.",skor:3},
+        {kode:"C",teks:"Meminta rekan lain mengerjakan laporan tersebut karena Anda sudah memiliki agenda.",skor:2},
+        {kode:"D",teks:"Menolak tugas tersebut karena merasa tidak mungkin menyelesaikan keduanya.",skor:1}],
+      pembahasan:"Nilai BerAKHLAK — Amanah & Kompeten. Respons terbaik adalah menyelesaikan tanggung jawab mendesak sekaligus mengelola agenda lain secara transparan dan terencana (skor 4)." },
+
+    { id:"M02", teks:"Rekan kerja Anda melakukan kesalahan penginputan data yang berpotensi menimbulkan temuan audit. Ia meminta Anda tidak melaporkannya kepada siapa pun. Sikap Anda ...",
+      opsi:[
+        {kode:"A",teks:"Menasihati rekan dan mendorongnya melaporkan serta memperbaiki data secara terbuka kepada atasan.",skor:4},
+        {kode:"B",teks:"Memperbaiki data bersama rekan, lalu melaporkan perbaikan tersebut kepada atasan.",skor:3},
+        {kode:"C",teks:"Diam saja karena hal tersebut bukan tanggung jawab Anda.",skor:2},
+        {kode:"D",teks:"Membantu menyembunyikan kesalahan agar tim tidak terkena masalah.",skor:1}],
+      pembahasan:"Nilai BerAKHLAK — Integritas. Transparansi dan perbaikan terbuka adalah respons paling matang (4). Menyembunyikan kesalahan justru memperbesar risiko (1)." },
+
+    { id:"M03", teks:"Seorang warga datang ke loket Anda lima menit sebelum jam layanan berakhir dengan berkas yang belum lengkap dan tampak panik karena keperluannya mendesak. Sikap Anda ...",
+      opsi:[
+        {kode:"A",teks:"Tetap melayani, membantu memeriksa kelengkapan, menjelaskan berkas yang kurang, serta memberikan solusi agar keperluan dapat diselesaikan secepatnya.",skor:4},
+        {kode:"B",teks:"Melayani sebisanya dan meminta warga kembali besok dengan berkas lengkap.",skor:3},
+        {kode:"C",teks:"Meminta warga datang kembali besok karena jam layanan hampir berakhir.",skor:2},
+        {kode:"D",teks:"Menutup loket karena jam layanan sudah habis.",skor:1}],
+      pembahasan:"Nilai BerAKHLAK — Pelayanan Orientasi. Empati dan solusi proaktif tanpa melanggar prosedur adalah respons terbaik (4)." },
+
+    { id:"M04", teks:"Anda ditunjuk memimpin tim lintas unit yang anggotanya memiliki pendapat sangat berbeda tentang metode kerja yang akan digunakan. Sikap Anda ...",
+      opsi:[
+        {kode:"A",teks:"Memfasilitasi diskusi terbuka untuk menemukan titik temu dan menyepakati metode berbasis data serta kebutuhan bersama.",skor:4},
+        {kode:"B",teks:"Mengambil keputusan sendiri agar pekerjaan cepat berjalan.",skor:2},
+        {kode:"C",teks:"Mengikuti pendapat mayoritas tanpa diskusi mendalam.",skor:3},
+        {kode:"D",teks:"Membiarkan tim menyelesaikan perbedaan pendapatnya sendiri.",skor:1}],
+      pembahasan:"Nilai BerAKHLAK — Kolaboratif. Pemimpin yang matang memfasilitasi, bukan mendikte atau menghindar (4)." },
+
+    { id:"M05", teks:"Instansi Anda menerapkan aplikasi kerja baru. Sebagian rekan senior kesulitan menggunakannya dan cenderung menolak. Sikap Anda ...",
+      opsi:[
+        {kode:"A",teks:"Mempelajari aplikasi lebih dahulu, lalu menjadi mentor bagi rekan senior dan menyusun panduan singkat penggunaan.",skor:4},
+        {kode:"B",teks:"Menggunakan aplikasi sendiri dan membiarkan rekan lain menyesuaikan diri.",skor:2},
+        {kode:"C",teks:"Mengusulkan kepada atasan agar diadakan pelatihan resmi bagi seluruh pegawai.",skor:3},
+        {kode:"D",teks:"Ikut menolak penggunaan aplikasi karena merepotkan.",skor:1}],
+      pembahasan:"Nilai BerAKHLAK — Adaptif & Kolaboratif. Inisiatif berbagi pengetahuan dan mendampingi rekan adalah respons paling bernilai (4)." },
+
+    { id:"M06", teks:"Anda menerima keluhan publik di media sosial mengenai layanan kantor Anda yang dinilai lambat. Sikap Anda ...",
+      opsi:[
+        {kode:"A",teks:"Merespons dengan sopan, memverifikasi keluhan, dan menindaklanjuti dengan perbaikan layanan.",skor:4},
+        {kode:"B",teks:"Menghapus komentar tersebut agar tidak semakin viral.",skor:1},
+        {kode:"C",teks:"Membalas bahwa keluhan tersebut tidak berdasar dan meminta warga memahami kondisi kantor.",skor:2},
+        {kode:"D",teks:"Meneruskan keluhan ke bagian terkait tanpa melakukan tindak lanjut.",skor:3}],
+      pembahasan:"Nilai BerAKHLAK — Pelayanan Orientasi. Responsif, verifikatif, dan berorientasi perbaikan adalah kunci (4). Menghapus keluhan justru merusak kepercayaan publik (1)." },
+
+    { id:"M07", teks:"Anda menemukan barang berharga tertinggal di ruang rapat kantor dan tidak ada orang lain di sekitar. Sikap Anda ...",
+      opsi:[
+        {kode:"A",teks:"Mengamankan barang, mengumumkan penemuan, dan menyerahkannya ke bagian umum/keamanan dengan dicatat.",skor:4},
+        {kode:"B",teks:"Menyimpan barang sementara sambil mencari sendiri pemiliknya.",skor:3},
+        {kode:"C",teks:"Membiarkannya saja karena bukan milik Anda.",skor:2},
+        {kode:"D",teks:"Mengambilnya karena tidak ada yang melihat.",skor:1}],
+      pembahasan:"Nilai BerAKHLAK — Integritas. Prosedur penyerahan yang tercatat memastikan transparansi dan akuntabilitas (4)." },
+
+    { id:"M08", teks:"Beban kerja tim Anda tidak merata; salah satu rekan tampak sangat kewalahan menyelesaikan tugasnya menjelang tenggat. Sikap Anda ...",
+      opsi:[
+        {kode:"A",teks:"Menawarkan bantuan dan berkoordinasi dengan tim untuk membagi ulang beban kerja secara adil.",skor:4},
+        {kode:"B",teks:"Membantu hanya jika rekan tersebut meminta bantuan.",skor:3},
+        {kode:"C",teks:"Fokus pada tugas sendiri agar target pribadi tetap tercapai.",skor:2},
+        {kode:"D",teks:"Mengeluhkan kondisi tersebut kepada rekan lain.",skor:1}],
+      pembahasan:"Nilai BerAKHLAK — Kolaboratif. Kepedulian proaktif dan koordinasi beban kerja menciptakan kinerja tim yang sehat (4)." },
+
+    { id:"M09", teks:"Anda ditunjuk sebagai anggota panitia pengadaan. Salah satu vendor yang mengikuti proses adalah kerabat dekat Anda. Sikap Anda ...",
+      opsi:[
+        {kode:"A",teks:"Menyampaikan potensi konflik kepentingan kepada atasan dan menyerahkan keputusan penilaian kepada anggota panitia lain.",skor:4},
+        {kode:"B",teks:"Tetap menilai secara objektif berdasarkan kriteria tanpa memberi tahu siapa pun.",skor:3},
+        {kode:"C",teks:"Memilih vendor lain agar tidak dicurigai, meskipun kualitas penawarannya lebih rendah.",skor:2},
+        {kode:"D",teks:"Memilih vendor kerabat karena Anda yakin kualitasnya lebih terpercaya.",skor:1}],
+      pembahasan:"Nilai BerAKHLAK — Integritas. Deklarasi konflik kepentingan dan mengundurkan diri dari penilaian adalah standar etika tertinggi (4)." },
+
+    { id:"M10", teks:"Anda mendapat tugas pada bidang yang belum Anda kuasai sama sekali. Sikap Anda ...",
+      opsi:[
+        {kode:"A",teks:"Mempelajari bidang tersebut secara mandiri, mencari mentor, dan mengumpulkan referensi sebelum mulai bekerja.",skor:4},
+        {kode:"B",teks:"Mengerjakan sebisanya sambil berjalan.",skor:2},
+        {kode:"C",teks:"Meminta rekan lain mengerjakan tugas tersebut.",skor:1},
+        {kode:"D",teks:"Mengajukan permohonan pelatihan terlebih dahulu sebelum memulai pekerjaan.",skor:3}],
+      pembahasan:"Nilai BerAKHLAK — Kompeten. Inisiatif belajar mandiri disertai pencarian mentor adalah respons paling efektif dan cepat (4)." },
+
+    { id:"M11", teks:"Anda harus menyampaikan kebijakan baru yang tidak populer kepada tim Anda. Sikap Anda ...",
+      opsi:[
+        {kode:"A",teks:"Menjelaskan latar belakang dan manfaat kebijakan, serta membuka ruang dialog untuk menampung masukan tim.",skor:4},
+        {kode:"B",teks:"Menyampaikan kebijakan secara formal melalui surat edaran saja.",skor:3},
+        {kode:"C",teks:"Menyampaikan seperlunya agar tidak menimbulkan reaksi negatif.",skor:2},
+        {kode:"D",teks:"Menyembunyikan kebijakan sampai benar-benar diterapkan.",skor:1}],
+      pembahasan:"Nilai BerAKHLAK — Kolaboratif & Komunikatif. Transparansi disertai dialog membangun penerimaan yang lebih baik (4)." },
+
+    { id:"M12", teks:"Anda mengetahui rekan kerja menggunakan anggaran perjalanan dinas untuk keperluan pribadi. Sikap Anda ...",
+      opsi:[
+        {kode:"A",teks:"Mengingatkan rekan secara pribadi dan mendorongnya mengembalikan dana serta membuat laporan yang benar.",skor:4},
+        {kode:"B",teks:"Melaporkan langsung ke atasan tanpa memberi kesempatan rekan memperbaiki diri.",skor:3},
+        {kode:"C",teks:"Diam saja karena bukan urusan Anda.",skor:2},
+        {kode:"D",teks:"Meminta bagian dari anggaran tersebut agar ikut menikmati.",skor:1}],
+      pembahasan:"Nilai BerAKHLAK — Integritas. Tegur pribadi yang mendorong perbaikan adalah langkah paling etis dan konstruktif (4)." }
+  ],
+
+  literasi_digital: [
+    { id:"L01", teks:"Anda menerima surel dari alamat tidak dikenal yang mengatasnamakan admin instansi dan meminta Anda mengklik tautan untuk memperbarui kata sandi. Tindakan paling tepat adalah ...",
+      opsi:[
+        {kode:"A",teks:"Mengabaikan surel tersebut dan melaporkannya kepada tim TI/keamanan informasi instansi.",skor:1},
+        {kode:"B",teks:"Mengklik tautan untuk memastikan apakah surel tersebut asli.",skor:0},
+        {kode:"C",teks:"Membalas surel untuk menanyakan identitas pengirim.",skor:0},
+        {kode:"D",teks:"Meneruskan surel ke seluruh rekan kerja agar mereka waspada.",skor:0}],
+      pembahasan:"Pilar Digital Safety — phishing. Tindakan benar adalah tidak berinteraksi dengan tautan dan melaporkannya ke tim keamanan informasi." },
+
+    { id:"L02", teks:"Anda harus mengolah data kuesioner 500 responden menjadi tabel rekap dan grafik. Aplikasi paling tepat adalah ...",
+      opsi:[
+        {kode:"A",teks:"Aplikasi pengolah angka (spreadsheet).",skor:1},
+        {kode:"B",teks:"Aplikasi presentasi.",skor:0},
+        {kode:"C",teks:"Aplikasi pengolah kata.",skor:0},
+        {kode:"D",teks:"Aplikasi surel.",skor:0}],
+      pembahasan:"Pilar Digital Skills — spreadsheet adalah alat utama untuk rekap data, perhitungan, dan pembuatan grafik." },
+
+    { id:"L03", teks:"Anda menemukan unggahan di grup WhatsApp kantor yang memuat foto peserta rapat beserta data pribadinya. Sikap paling tepat adalah ...",
+      opsi:[
+        {kode:"A",teks:"Tidak menyebarkan ulang dan mengingatkan admin grup untuk meninjau kembali unggahan tersebut.",skor:1},
+        {kode:"B",teks:"Menyebarkan ke grup lain agar informasi cepat tersampaikan.",skor:0},
+        {kode:"C",teks:"Mengunduh dan menyimpannya untuk keperluan pribadi.",skor:0},
+        {kode:"D",teks:"Membiarkan karena bukan Anda yang mengunggah.",skor:0}],
+      pembahasan:"Pilar Digital Ethics — perlindungan data pribadi. Menahan diri untuk tidak menyebar dan mengingatkan pengunggah adalah tindakan etis." },
+
+    { id:"L04", teks:"Penerapan budaya digital dalam pelayanan publik ditunjukkan oleh tindakan ...",
+      opsi:[
+        {kode:"A",teks:"Menyebarkan informasi resmi yang telah terverifikasi melalui kanal komunikasi resmi instansi.",skor:1},
+        {kode:"B",teks:"Membagikan informasi apa pun yang menarik perhatian masyarakat.",skor:0},
+        {kode:"C",teks:"Menanggapi keluhan masyarakat dengan emosi di media sosial.",skor:0},
+        {kode:"D",teks:"Menyebarkan opini pribadi atas nama instansi.",skor:0}],
+      pembahasan:"Pilar Digital Culture — komunikasi publik harus melalui kanal resmi dengan informasi yang terverifikasi." },
+
+    { id:"L05", teks:"Ciri paling meyakinkan bahwa sebuah pesan merupakan upaya phishing adalah ...",
+      opsi:[
+        {kode:"A",teks:"Tautan mengarah ke domain tidak resmi dan meminta data sensitif seperti kata sandi atau kode OTP.",skor:1},
+        {kode:"B",teks:"Pesan dikirim di luar jam kerja.",skor:0},
+        {kode:"C",teks:"Pesan menggunakan bahasa yang formal.",skor:0},
+        {kode:"D",teks:"Pesan menyertakan logo instansi.",skor:0}],
+      pembahasan:"Pilar Digital Safety — indikator utama phishing adalah domain tidak resmi dan permintaan kredensial/OTP." },
+
+    { id:"L06", teks:"Anda memiliki dua tabel data dengan kolom kunci yang sama dan ingin mengambil nilai dari tabel kedua ke tabel pertama. Fitur paling tepat adalah ...",
+      opsi:[
+        {kode:"A",teks:"Fungsi referensi seperti VLOOKUP atau XLOOKUP.",skor:1},
+        {kode:"B",teks:"Fitur cetak (print).",skor:0},
+        {kode:"C",teks:"Fitur pengurutan (sort).",skor:0},
+        {kode:"D",teks:"Fitur penggabungan surat (mail merge).",skor:0}],
+      pembahasan:"Pilar Digital Skills — fungsi referensi (lookup) digunakan untuk menggabungkan data antartabel berdasarkan kolom kunci." },
+
+    { id:"L07", teks:"Untuk keperluan publikasi instansi, Anda membutuhkan gambar dari internet. Tindakan paling tepat adalah ...",
+      opsi:[
+        {kode:"A",teks:"Menggunakan gambar berlisensi bebas atau meminta izin, serta mencantumkan atribusi sumbernya.",skor:1},
+        {kode:"B",teks:"Mengambil gambar apa pun karena untuk kepentingan dinas.",skor:0},
+        {kode:"C",teks:"Menghapus tanda air (watermark) pada gambar tersebut.",skor:0},
+        {kode:"D",teks:"Menggunakan gambar tanpa menyebutkan sumbernya.",skor:0}],
+      pembahasan:"Pilar Digital Ethics — menghormati hak cipta dengan menggunakan lisensi yang sah dan mencantumkan atribusi." },
+
+    { id:"L08", teks:"Tim Anda tersebar di beberapa lokasi. Cara paling efektif membangun kolaborasi digital adalah ...",
+      opsi:[
+        {kode:"A",teks:"Menggunakan dokumen kolaboratif daring yang disertai pertemuan virtual berkala.",skor:1},
+        {kode:"B",teks:"Mengirim dokumen melalui surel dan menunggu balasan.",skor:0},
+        {kode:"C",teks:"Menyerahkan seluruh koordinasi kepada satu orang.",skor:0},
+        {kode:"D",teks:"Menunda koordinasi hingga seluruh tim berada di satu lokasi.",skor:0}],
+      pembahasan:"Pilar Digital Culture — kolaborasi digital yang efektif memanfaatkan dokumen kolaboratif real-time dan komunikasi virtual terjadwal." },
+
+    { id:"L09", teks:"Langkah paling penting untuk mengurangi risiko kehilangan data akibat serangan ransomware adalah ...",
+      opsi:[
+        {kode:"A",teks:"Melakukan pencadangan (backup) data secara berkala pada penyimpanan terpisah.",skor:1},
+        {kode:"B",teks:"Mengganti kata sandi setiap hari.",skor:0},
+        {kode:"C",teks:"Mematikan komputer setiap selesai bekerja.",skor:0},
+        {kode:"D",teks:"Menghapus semua surel lama.",skor:0}],
+      pembahasan:"Pilar Digital Safety — backup berkala pada media terpisah (offline/offsite) adalah mitigasi utama ransomware." },
+
+    { id:"L10", teks:"Seorang rekan menyebarkan informasi yang belum terverifikasi di grup kantor. Sikap Anda ...",
+      opsi:[
+        {kode:"A",teks:"Mengklarifikasi dengan fakta dan sumber resmi serta mengingatkan rekan secara santun.",skor:1},
+        {kode:"B",teks:"Ikut menyebarkan agar informasi cepat diketahui.",skor:0},
+        {kode:"C",teks:"Mendiamkan karena tidak ingin dianggap mencampuri urusan orang lain.",skor:0},
+        {kode:"D",teks:"Keluar dari grup tersebut.",skor:0}],
+      pembahasan:"Pilar Digital Ethics — verifikasi fakta dan klarifikasi santun mencegah penyebaran hoaks." },
+
+    { id:"L11", teks:"Untuk menampilkan tren nilai kinerja selama lima tahun terakhir, visualisasi paling tepat adalah ...",
+      opsi:[
+        {kode:"A",teks:"Grafik garis (line chart).",skor:1},
+        {kode:"B",teks:"Diagram lingkaran (pie chart).",skor:0},
+        {kode:"C",teks:"Grafik batang bertumpuk.",skor:0},
+        {kode:"D",teks:"Diagram alur (flowchart).",skor:0}],
+      pembahasan:"Pilar Digital Skills — line chart paling tepat menampilkan tren data berderet waktu (time series)." },
+
+    { id:"L12", teks:"Kewargaan digital (digital culture) tercermin dari perilaku ...",
+      opsi:[
+        {kode:"A",teks:"Menghargai keberagaman pendapat dan menjaga etika berkomunikasi di ruang digital.",skor:1},
+        {kode:"B",teks:"Bebas berkomentar apa pun karena ruang digital bersifat anonim.",skor:0},
+        {kode:"C",teks:"Menyebarkan lelucon yang menyinggung kelompok tertentu.",skor:0},
+        {kode:"D",teks:"Menghindari seluruh interaksi digital.",skor:0}],
+      pembahasan:"Pilar Digital Culture — kewargaan digital menekankan empati, toleransi, dan etika dalam berinteraksi daring." }
+  ],
+
+  preferensi_karier: [
+    { id:"K01", teks:"Pilih pernyataan yang paling menggambarkan diri Anda:",
+      opsi:[
+        {kode:"A",teks:"Saya menikmati menyusun strategi dan mengoordinasikan pekerjaan banyak orang.",dimensi:"Struktural"},
+        {kode:"B",teks:"Saya menikmati memperdalam keahlian teknis tertentu secara mendalam.",dimensi:"Fungsional"}],
+      pembahasan:"Opsi A mengarah pada jalur Manajerial/Struktural; opsi B pada jalur Fungsional/Spesialis." },
+
+    { id:"K02", teks:"Pilih pernyataan yang paling menggambarkan diri Anda:",
+      opsi:[
+        {kode:"A",teks:"Saya lebih nyaman memperdalam satu bidang keahlian secara berkelanjutan.",dimensi:"Fungsional"},
+        {kode:"B",teks:"Saya lebih nyaman menangani berbagai tugas operasional yang cepat selesai.",dimensi:"Pelaksana_Proyek"}],
+      pembahasan:"Opsi A mengarah pada jalur Fungsional; opsi B pada jalur Pelaksana/Proyek." },
+
+    { id:"K03", teks:"Pilih pernyataan yang paling menggambarkan diri Anda:",
+      opsi:[
+        {kode:"A",teks:"Saya senang memimpin rapat dan mengambil keputusan akhir.",dimensi:"Struktural"},
+        {kode:"B",teks:"Saya senang mengeksekusi rencana kerja yang telah ditetapkan secara rapi.",dimensi:"Pelaksana_Proyek"}],
+      pembahasan:"Opsi A mengarah pada jalur Struktural; opsi B pada jalur Pelaksana/Proyek." },
+
+    { id:"K04", teks:"Pilih pernyataan yang paling menggambarkan diri Anda:",
+      opsi:[
+        {kode:"A",teks:"Saya tertarik menjadi narasumber ahli di bidang yang saya tekuni.",dimensi:"Fungsional"},
+        {kode:"B",teks:"Saya tertarik mengelola anggaran dan sumber daya sebuah unit kerja.",dimensi:"Struktural"}],
+      pembahasan:"Opsi A mengarah pada jalur Fungsional; opsi B pada jalur Struktural." },
+
+    { id:"K05", teks:"Pilih pernyataan yang paling menggambarkan diri Anda:",
+      opsi:[
+        {kode:"A",teks:"Saya bangga ketika proyek selesai tepat waktu dan sesuai target.",dimensi:"Pelaksana_Proyek"},
+        {kode:"B",teks:"Saya bangga ketika karya atau kajian saya diakui secara profesional.",dimensi:"Fungsional"}],
+      pembahasan:"Opsi A mengarah pada jalur Pelaksana/Proyek; opsi B pada jalur Fungsional." },
+
+    { id:"K06", teks:"Pilih pernyataan yang paling menggambarkan diri Anda:",
+      opsi:[
+        {kode:"A",teks:"Saya nyaman bekerja dengan prosedur yang jelas dan terukur.",dimensi:"Pelaksana_Proyek"},
+        {kode:"B",teks:"Saya nyaman mengambil keputusan strategis dengan risiko yang terukur.",dimensi:"Struktural"}],
+      pembahasan:"Opsi A mengarah pada jalur Pelaksana/Proyek; opsi B pada jalur Struktural." },
+
+    { id:"K07", teks:"Pilih pernyataan yang paling menggambarkan diri Anda:",
+      opsi:[
+        {kode:"A",teks:"Saya lebih suka meneliti dan menganalisis data secara mendalam.",dimensi:"Fungsional"},
+        {kode:"B",teks:"Saya lebih suka mengelola tim dan menyelesaikan konflik antaranggota.",dimensi:"Struktural"}],
+      pembahasan:"Opsi A mengarah pada jalur Fungsional; opsi B pada jalur Struktural." },
+
+    { id:"K08", teks:"Pilih pernyataan yang paling menggambarkan diri Anda:",
+      opsi:[
+        {kode:"A",teks:"Saya ingin berkarier sebagai pimpinan unit atau instansi.",dimensi:"Struktural"},
+        {kode:"B",teks:"Saya ingin berkarier sebagai staf operasional yang andal dan serba bisa.",dimensi:"Pelaksana_Proyek"}],
+      pembahasan:"Opsi A mengarah pada jalur Struktural; opsi B pada jalur Pelaksana/Proyek." },
+
+    { id:"K09", teks:"Pilih pernyataan yang paling menggambarkan diri Anda:",
+      opsi:[
+        {kode:"A",teks:"Saya menikmati pekerjaan bersifat proyek dengan tenggat yang dinamis.",dimensi:"Pelaksana_Proyek"},
+        {kode:"B",teks:"Saya menikmati pekerjaan yang menuntut keahlian spesifik secara berkelanjutan.",dimensi:"Fungsional"}],
+      pembahasan:"Opsi A mengarah pada jalur Pelaksana/Proyek; opsi B pada jalur Fungsional." },
+
+    { id:"K10", teks:"Pilih pernyataan yang paling menggambarkan diri Anda:",
+      opsi:[
+        {kode:"A",teks:"Saya senang membangun jejaring dan memengaruhi arah kebijakan organisasi.",dimensi:"Struktural"},
+        {kode:"B",teks:"Saya senang menghasilkan produk atau kajian yang bermanfaat langsung.",dimensi:"Fungsional"}],
+      pembahasan:"Opsi A mengarah pada jalur Struktural; opsi B pada jalur Fungsional." },
+
+    { id:"K11", teks:"Pilih pernyataan yang paling menggambarkan diri Anda:",
+      opsi:[
+        {kode:"A",teks:"Saya nyaman memantau capaian kinerja harian tim.",dimensi:"Struktural"},
+        {kode:"B",teks:"Saya nyaman menyelesaikan pekerjaan teknis secara mandiri.",dimensi:"Pelaksana_Proyek"}],
+      pembahasan:"Opsi A mengarah pada jalur Struktural; opsi B pada jalur Pelaksana/Proyek." },
+
+    { id:"K12", teks:"Pilih pernyataan yang paling menggambarkan diri Anda:",
+      opsi:[
+        {kode:"A",teks:"Saya tertarik mengikuti sertifikasi profesi pada bidang tertentu.",dimensi:"Fungsional"},
+        {kode:"B",teks:"Saya tertarik mengikuti pelatihan manajemen perubahan dan kepemimpinan.",dimensi:"Struktural"}],
+      pembahasan:"Opsi A mengarah pada jalur Fungsional; opsi B pada jalur Struktural." }
+  ]
+};
+
+/* =====================================================================
+   2. KONSTANTA & MODUL
+   ===================================================================== */
+const MODULES = [
+  { key:"potensi", nama:"Tes Potensi (Kognitif & Inventori)", durasi:15,
+    instruksi:"Pilih satu jawaban yang paling tepat. Setiap jawaban benar bernilai 1 poin.",
+    deskripsi:"Mengukur kemampuan kognitif dasar: analogi verbal, silogisme, deret angka, dan penalaran analitis." },
+  { key:"mansoskul", nama:"Kompetensi Manajerial & Sosial Kultural", durasi:15,
+    instruksi:"Pilih satu respons yang paling mencerminkan tindakan Anda. Setiap opsi memiliki bobot nilai 1–4.",
+    deskripsi:"Studi kasus Situational Judgment Test (SJT) berbasis nilai BerAKHLAK dengan skoring berjenjang." },
+  { key:"literasi_digital", nama:"Literasi Digital", durasi:10,
+    instruksi:"Pilih satu jawaban yang paling tepat. Setiap jawaban benar bernilai 1 poin.",
+    deskripsi:"Studi kasus 4 pilar: Digital Skills, Digital Safety, Digital Ethics, dan Digital Culture." },
+  { key:"preferensi_karier", nama:"Preferensi / Tripatha Karier", durasi:10,
+    instruksi:"Pilih pernyataan yang paling menggambarkan diri Anda. Tidak ada jawaban benar atau salah.",
+    deskripsi:"Ipsative forced-choice untuk memetakan kecenderungan jalur karier ASN: Struktural, Fungsional, atau Pelaksana/Proyek." }
+];
+
+const KEYS = ["potensi","mansoskul","literasi_digital","preferensi_karier"];
+const LS_BANK   = "proasn_bank_custom_v1";
+const LS_SESI   = "proasn_sesi_v1";
+const LS_HASIL  = "proasn_hasil_v1";
+const LS_WAKTU  = "proasn_pengaturan_waktu_v1";
+
+const TEMPLATE_JSON = `{
+  "potensi": [
+    {
+      "id": "P-EXT-01",
+      "teks": "KAKI : SEPATU = TANGAN : ...",
+      "opsi": [
+        { "kode": "A", "teks": "Cincin",  "skor": 0 },
+        { "kode": "B", "teks": "Sarung tangan", "skor": 1 },
+        { "kode": "C", "teks": "Jari",   "skor": 0 },
+        { "kode": "D", "teks": "Lengan", "skor": 0 }
+      ],
+      "pembahasan": "Kaki memakai sepatu, tangan memakai sarung tangan."
+    }
+  ],
+  "mansoskul": [
+    {
+      "id": "M-EXT-01",
+      "teks": "Deskripsi studi kasus...",
+      "opsi": [
+        { "kode": "A", "teks": "Respons terbaik",   "skor": 4 },
+        { "kode": "B", "teks": "Respons baik",      "skor": 3 },
+        { "kode": "C", "teks": "Respons cukup",     "skor": 2 },
+        { "kode": "D", "teks": "Respons kurang",    "skor": 1 }
+      ],
+      "pembahasan": "Alasan mengapa opsi A paling tepat."
+    }
+  ],
+  "literasi_digital": [
+    {
+      "id": "L-EXT-01",
+      "teks": "Deskripsi studi kasus literasi digital...",
+      "opsi": [
+        { "kode": "A", "teks": "Jawaban benar", "skor": 1 },
+        { "kode": "B", "teks": "Pengecoh 1",    "skor": 0 },
+        { "kode": "C", "teks": "Pengecoh 2",    "skor": 0 },
+        { "kode": "D", "teks": "Pengecoh 3",    "skor": 0 }
+      ],
+      "pembahasan": "Penjelasan kunci jawaban."
+    }
+  ],
+  "preferensi_karier": [
+    {
+      "id": "K-EXT-01",
+      "teks": "Pilih pernyataan yang paling menggambarkan diri Anda:",
+      "opsi": [
+        { "kode": "A", "teks": "Pernyataan positif 1", "dimensi": "Struktural" },
+        { "kode": "B", "teks": "Pernyataan positif 2", "dimensi": "Fungsional" }
+      ],
+      "pembahasan": "A = Struktural, B = Fungsional."
+    }
+  ]
+}`;
+
+/* =====================================================================
+   3. STATE
+   ===================================================================== */
+let sesi = null;            // sesi ujian aktif
+let timerInterval = null;
+let hasilRecord = null;
+let konfirmasiCallback = null;
+
+/* =====================================================================
+   4. UTIL
+   ===================================================================== */
+function esc(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c => (
+    {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]
+  ));
+}
+function show(id){
+  document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.id === id));
+  window.scrollTo(0,0);
+}
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+
+/* =====================================================================
+   5. BANK SOAL (DEFAULT + CUSTOM)
+   ===================================================================== */
+function muatCustom(){
+  const kosong = {potensi:[], mansoskul:[], literasi_digital:[], preferensi_karier:[]};
+  try{
+    const raw = localStorage.getItem(LS_BANK);
+    if(!raw) return kosong;
+    const d = JSON.parse(raw);
+    KEYS.forEach(k => { if(!Array.isArray(d[k])) d[k] = []; });
+    return d;
+  }catch(e){ return kosong; }
+}
+function simpanCustom(obj){
+  try{ localStorage.setItem(LS_BANK, JSON.stringify(obj)); }catch(e){}
+}
+function getBank(){
+  const c = muatCustom();
+  const out = {};
+  KEYS.forEach(k => { out[k] = DEFAULT_BANK[k].concat(c[k] || []); });
+  return out;
+}
+function normalisasiItem(item, key){
+  const o = {
+    id: item.id || ("X-" + Math.random().toString(36).slice(2,9)),
+    teks: item.teks || item.pertanyaan || "(tanpa teks soal)",
+    opsi: [],
+    pembahasan: item.pembahasan || item.penjelasan || ""
+  };
+  const arr = Array.isArray(item.opsi) ? item.opsi : [];
+  arr.forEach((op, i) => {
+    const kode = String(op.kode || String.fromCharCode(65 + i)).toUpperCase();
+    if(key === "preferensi_karier"){
+      o.opsi.push({
+        kode: kode,
+        teks: op.teks || "",
+        dimensi: op.dimensi || op.dimension || "Fungsional"
+      });
+    }else{
+      o.opsi.push({
+        kode: kode,
+        teks: op.teks || "",
+        skor: Number(op.skor) || 0
+      });
+    }
+  });
+  return o;
+}
+function updateStatBank(){
+  const b = getBank();
+  const c = muatCustom();
+  const el = document.getElementById("stat-bank");
+  if(!el) return;
+  el.innerHTML =
+    `Bank soal aktif: <b>${b.potensi.length}</b> Potensi · <b>${b.mansoskul.length}</b> Mansoskul · ` +
+    `<b>${b.literasi_digital.length}</b> Literasi Digital · <b>${b.preferensi_karier.length}</b> Preferensi ` +
+    `(soal tambahan tersimpan: ${c.potensi.length + c.mansoskul.length + c.literasi_digital.length + c.preferensi_karier.length})`;
+}
+
+/* =====================================================================
+   6. SESI UJIAN
+   ===================================================================== */
+function sesiBaru(peserta){
+  return {
+    peserta: peserta,
+    modulAktif: 0,
+    soalAktif: {potensi:0, mansoskul:0, literasi_digital:0, preferensi_karier:0},
+    jawaban:   {potensi:{}, mansoskul:{}, literasi_digital:{}, preferensi_karier:{}},
+    ragu:      {potensi:{}, mansoskul:{}, literasi_digital:{}, preferensi_karier:{}},
+    deadline: null,
+    selesai: false,
+    waktuMulai: Date.now()
+  };
+}
+function simpanSesi(){
+  if(!sesi) return;
+  try{ localStorage.setItem(LS_SESI, JSON.stringify(sesi)); }catch(e){}
+}
+function hapusSesiLS(){ try{ localStorage.removeItem(LS_SESI); }catch(e){} }
+
+/* =====================================================================
+   7. TIMER
+   ===================================================================== */
+function tickTimer(){
+  if(!sesi || sesi.selesai) return;
+  const sisa = Math.max(0, sesi.deadline - Date.now());
+  const el = document.getElementById("timer");
+  if(el){
+    const mm = String(Math.floor(sisa/60000)).padStart(2,"0");
+    const ss = String(Math.floor((sisa%60000)/1000)).padStart(2,"0");
+    el.textContent = mm + ":" + ss;
+    el.classList.toggle("warning", sisa < 120000);
+  }
+  if(sisa <= 0){
+    if(timerInterval){ clearInterval(timerInterval); timerInterval = null; }
+    lanjutModul();
+  }
+}
+function mulaiTimer(){
+  if(timerInterval){ clearInterval(timerInterval); timerInterval = null; }
+  tickTimer();
+  timerInterval = setInterval(tickTimer, 1000);
+}
+
+/* =====================================================================
+   8. ALUR UJIAN
+   ===================================================================== */
+function startModule(i){
+  sesi.modulAktif = i;
+  sesi.deadline = Date.now() + MODULES[i].durasi * 60000;
+  simpanSesi();
+  show("screen-exam");
+  renderExam();
+  mulaiTimer();
+}
+
+function lanjutModul(){
+  if(!sesi) return;
+  if(timerInterval){ clearInterval(timerInterval); timerInterval = null; }
+  simpanSesi();
+  if(sesi.modulAktif >= MODULES.length - 1){
+    selesaikanUjian();
+  }else{
+    startModule(sesi.modulAktif + 1);
+  }
+}
+
+function selesaikanUjian(){
+  if(timerInterval){ clearInterval(timerInterval); timerInterval = null; }
+  const bank = getBank();
+  const hasil = hitungHasil(bank, sesi.jawaban);
+  const record = {
+    peserta: sesi.peserta,
+    jawaban: clone(sesi.jawaban),
+    bank: clone(bank),
+    hasil: hasil,
+    waktuSelesai: Date.now()
+  };
+  try{ localStorage.setItem(LS_HASIL, JSON.stringify(record)); }catch(e){}
+  hapusSesiLS();
+  sesi = null;
+  tampilkanHasil(record);
+}
+
+/* =====================================================================
+   9. RENDER EXAM
+   ===================================================================== */
+function renderExam(){
+  if(!sesi) return;
+  const m = MODULES[sesi.modulAktif];
+  const items = getBank()[m.key];
+  if(!items || items.length === 0){
+    toast("Modul ini tidak memiliki soal. Sistem akan melanjutkan ke modul berikutnya.", "warning", 5000);
+    lanjutModul();
+    return;
+  }
+  let qi = sesi.soalAktif[m.key] || 0;
+  if(qi >= items.length) qi = items.length - 1;
+  if(qi < 0) qi = 0;
+  sesi.soalAktif[m.key] = qi;
+
+  const item = items[qi];
+
+  document.getElementById("eh-nama").textContent  = sesi.peserta.nama;
+  document.getElementById("eh-meta").textContent  =
+    "NIP " + sesi.peserta.nip + " · " + sesi.peserta.instansi + " · " + sesi.peserta.jenjang;
+  document.getElementById("eh-modul").textContent  =
+    "Modul " + (sesi.modulAktif + 1) + " — " + m.nama;
+  document.getElementById("eh-progress").textContent =
+    "Soal " + (qi + 1) + " dari " + items.length;
+
+  document.getElementById("soal-nomor").textContent = "Soal " + (qi + 1);
+  document.getElementById("instruksi").textContent  = m.instruksi;
+  document.getElementById("soal-teks").textContent  = item.teks;
+
+  renderOpsi();
+  renderNav();
+  updateRaguBtn();
+
+  document.getElementById("btn-prev").disabled = (qi === 0);
+  document.getElementById("btn-next").textContent =
+    (qi === items.length - 1) ? "Simpan & Selesai →" : "Simpan & Lanjutkan →";
+}
+
+function renderOpsi(){
+  const m = MODULES[sesi.modulAktif];
+  const items = getBank()[m.key];
+  const item = items[sesi.soalAktif[m.key]];
+  const dipilih = sesi.jawaban[m.key][item.id];
+  const el = document.getElementById("opsi-list");
+
+  el.innerHTML = item.opsi.map(o => `
+    <label class="opt ${dipilih === o.kode ? "selected" : ""}" data-kode="${esc(o.kode)}">
+      <input type="radio" name="opsi" value="${esc(o.kode)}" ${dipilih === o.kode ? "checked" : ""}>
+      <span class="opt-code">${esc(o.kode)}</span>
+      <span class="opt-text">${esc(o.teks)}</span>
+    </label>
+  `).join("");
+
+  el.querySelectorAll(".opt").forEach(lbl => {
+    lbl.addEventListener("click", ev => {
+      ev.preventDefault();
+      pilihJawaban(lbl.dataset.kode);
+    });
+  });
+}
+
+function pilihJawaban(kode){
+  const m = MODULES[sesi.modulAktif];
+  const items = getBank()[m.key];
+  const item = items[sesi.soalAktif[m.key]];
+  sesi.jawaban[m.key][item.id] = kode;
+  simpanSesi();
+  renderOpsi();
+  renderNav();
+}
+
+function renderNav(){
+  const m = MODULES[sesi.modulAktif];
+  const items = getBank()[m.key];
+  const jw = sesi.jawaban[m.key];
+  const rg = sesi.ragu[m.key];
+  const aktif = sesi.soalAktif[m.key];
+  const el = document.getElementById("nav-grid");
+
+  el.innerHTML = items.map((it, i) => {
+    let cls = "kosong";
+    if(jw[it.id]) cls = "dijawab";
+    if(rg[it.id]) cls = "ragu";
+    if(i === aktif) cls += " aktif";
+    return `<button type="button" class="nav-btn ${cls}" data-idx="${i}">${i + 1}</button>`;
+  }).join("");
+
+  el.querySelectorAll(".nav-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      sesi.soalAktif[m.key] = Number(btn.dataset.idx);
+      simpanSesi();
+      renderExam();
+    });
+  });
+}
+
+function updateRaguBtn(){
+  const m = MODULES[sesi.modulAktif];
+  const items = getBank()[m.key];
+  const item = items[sesi.soalAktif[m.key]];
+  const ragu = !!sesi.ragu[m.key][item.id];
+  const b = document.getElementById("btn-ragu");
+  b.textContent = ragu ? "Batalkan Ragu-ragu" : "Ragu-ragu";
+  b.classList.toggle("active", ragu);
+}
+
+/* =====================================================================
+   10. SCORING ENGINE
+   ===================================================================== */
+function hitungModul(items, jw){
+  let total = 0, maks = 0, terjawab = 0, benar = 0;
+  (items || []).forEach(it => {
+    const maxItem = (it.opsi || []).reduce((a, o) => Math.max(a, Number(o.skor) || 0), 0);
+    maks += maxItem;
+    const pilih = jw ? jw[it.id] : null;
+    if(pilih){
+      terjawab++;
+      const o = (it.opsi || []).find(x => x.kode === pilih);
+      const s = o ? (Number(o.skor) || 0) : 0;
+      total += s;
+      if(maxItem > 0 && s === maxItem) benar++;
+    }
+  });
+  return {
+    total: total,
+    maks: maks,
+    terjawab: terjawab,
+    benar: benar,
+    jumlah: (items || []).length,
+    persen: maks > 0 ? Math.round((total / maks) * 100) : 0
+  };
+}
+
+function hitungPreferensi(items, jw){
+  const count = {Struktural:0, Fungsional:0, Pelaksana_Proyek:0};
+  let n = 0;
+  (items || []).forEach(it => {
+    const pilih = jw ? jw[it.id] : null;
+    if(!pilih) return;
+    const o = (it.opsi || []).find(x => x.kode === pilih);
+    if(o && o.dimensi){
+      count[o.dimensi] = (count[o.dimensi] || 0) + 1;
+      n++;
+    }
+  });
+  const pct = {};
+  Object.keys(count).forEach(k => { pct[k] = n > 0 ? Math.round((count[k] / n) * 100) : 0; });
+
+  const LABEL = {
+    Struktural: "Manajerial / Struktural",
+    Fungsional: "Fungsional / Spesialis",
+    Pelaksana_Proyek: "Pelaksana / Proyek Agile"
+  };
+  let dominanKey = "Struktural", best = -1;
+  Object.keys(count).forEach(k => {
+    if(count[k] > best){ best = count[k]; dominanKey = k; }
+  });
+
+  return {
+    count: count,
+    pct: pct,
+    total: n,
+    dominanKey: n > 0 ? dominanKey : null,
+    dominan: n > 0 ? LABEL[dominanKey] : "Belum ada pilihan"
+  };
+}
+
+function hitungHasil(bank, jawaban){
+  return {
+    potensi:          hitungModul(bank.potensi, jawaban.potensi),
+    mansoskul:        hitungModul(bank.mansoskul, jawaban.mansoskul),
+    literasi:         hitungModul(bank.literasi_digital, jawaban.literasi_digital),
+    preferensi:       hitungPreferensi(bank.preferensi_karier, jawaban.preferensi_karier)
+  };
+}
+
+/* =====================================================================
+   11. RENDER HASIL
+   ===================================================================== */
+const NINE_BOX = [
+  {p:"tinggi", k:"rendah", nama:"Enigma",                 desc:"Potensi tinggi, kompetensi rendah"},
+  {p:"tinggi", k:"sedang", nama:"Bintang Bertumbuh",      desc:"Potensi tinggi, kompetensi sedang"},
+  {p:"tinggi", k:"tinggi", nama:"Bintang (Star)",         desc:"Potensi tinggi, kompetensi tinggi"},
+  {p:"sedang", k:"rendah", nama:"Perlu Pendampingan",     desc:"Potensi sedang, kompetensi rendah"},
+  {p:"sedang", k:"sedang", nama:"Pemain Inti",            desc:"Potensi sedang, kompetensi sedang"},
+  {p:"sedang", k:"tinggi", nama:"Berkinerja Tinggi",      desc:"Potensi sedang, kompetensi tinggi"},
+  {p:"rendah", k:"rendah", nama:"Perlu Perhatian",        desc:"Potensi rendah, kompetensi rendah"},
+  {p:"rendah", k:"sedang", nama:"Spesialis Andal",        desc:"Potensi rendah, kompetensi sedang"},
+  {p:"rendah", k:"tinggi", nama:"Profesional Terpercaya", desc:"Potensi rendah, kompetensi tinggi"}
+];
+
+function bandOf(v){
+  if(v >= 80) return "tinggi";
+  if(v >= 60) return "sedang";
+  return "rendah";
+}
+
+function tampilkanHasil(rec){
+  hasilRecord = rec;
+  const h = rec.hasil;
+
+  document.getElementById("res-meta").innerHTML =
+    `<b>${esc(rec.peserta.nama)}</b> · NIP ${esc(rec.peserta.nip)} · ${esc(rec.peserta.instansi)} · ` +
+    `${esc(rec.peserta.jenjang)} · Selesai: ${new Date(rec.waktuSelesai).toLocaleString("id-ID")}`;
+
+  renderRingkasan(rec);
+  renderPembahasan(rec);
+
+  // reset tab ke ringkasan
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === "ringkasan"));
+  document.getElementById("panel-ringkasan").classList.remove("hidden");
+  document.getElementById("panel-pembahasan").classList.add("hidden");
+
+  show("screen-result");
+}
+
+function renderRingkasan(rec){
+  const h = rec.hasil;
+  const wrap = document.getElementById("panel-ringkasan");
+  let html = "";
+
+  /* --- Kartu Skor --- */
+  const cards = [
+    { label:"Tes Potensi",       d:h.potensi,    ket:`Benar ${h.potensi.benar} dari ${h.potensi.jumlah} soal` },
+    { label:"Mansoskul (SJT)",   d:h.mansoskul,  ket:`Total bobot ${h.mansoskul.total} dari ${h.mansoskul.maks}` },
+    { label:"Literasi Digital",  d:h.literasi,   ket:`Benar ${h.literasi.benar} dari ${h.literasi.jumlah} soal` },
+    { label:"Tripatha Karier",   d:{persen:100}, ket:`Dominan: ${esc(h.preferensi.dominan)}` }
+  ];
+  html += `<div class="score-grid">`;
+  cards.forEach(c => {
+    const val = (c.label === "Tripatha Karier") ? (h.preferensi.total > 0 ? 100 : 0) : c.d.persen;
+    const shown = (c.label === "Tripatha Karier")
+      ? (h.preferensi.total > 0 ? h.preferensi.pct[h.preferensi.dominanKey] : 0)
+      : c.d.persen;
+    html += `
+      <div class="score-card">
+        <div class="sc-label">${c.label}</div>
+        <div class="sc-value">${shown}<span>%</span></div>
+        <div class="sc-sub">${c.ket}</div>
+        <div class="bar"><i style="width:${shown}%"></i></div>
+      </div>`;
+  });
+  html += `</div>`;
+
+  /* --- Tripatha Karier --- */
+  const p = h.preferensi.pct;
+  const tpRows = [
+    ["Manajerial / Struktural",  p.Struktural,       "#0F2C59"],
+    ["Fungsional / Spesialis",   p.Fungsional,       "#1D5D9B"],
+    ["Pelaksana / Proyek Agile", p.Pelaksana_Proyek, "#38BDF8"]
+  ];
+  html += `<div class="card">
+    <h3>Pemetaan Tripatha Karier</h3>
+    <p class="muted mini">Berdasarkan ${h.preferensi.total} pilihan pernyataan ipsatif (forced-choice).</p>
+    <div class="tp-list">`;
+  tpRows.forEach(r => {
+    html += `<div class="tp-row">
+      <span class="tp-name">${r[0]}</span>
+      <div class="tp-bar"><i style="width:${r[1]}%;background:${r[2]}"></i></div>
+      <span class="tp-val">${r[1]}%</span>
+    </div>`;
+  });
+  html += `</div>
+    <p class="dominant">Kecenderungan dominan: <b>${esc(h.preferensi.dominan)}</b></p>
+  </div>`;
+
+  /* --- 9-Box Talent Grid --- */
+  const kompetensi = Math.round((h.mansoskul.persen + h.literasi.persen) / 2);
+  const potensi    = h.potensi.persen;
+  const bK = bandOf(kompetensi);
+  const bP = bandOf(potensi);
+
+  html += `<div class="card">
+    <h3>Matriks Simulasi 9 Kotak Talenta</h3>
+    <div class="kv" style="margin-bottom:10px">
+      <span>Sumbu Y (Potensi): <b>${potensi}%</b> — ${bP}</span>
+      <span>·</span>
+      <span>Sumbu X (Kompetensi = Mansoskul + Literasi Digital): <b>${kompetensi}%</b> — ${bK}</span>
+    </div>
+    <div class="nb-wrap">
+      <div class="nb-yaxis">POTENSI →</div>
+      <div class="nb-grid">`;
+
+  NINE_BOX.forEach(n => {
+    const on = (n.p === bP && n.k === bK);
+    html += `<div class="nb-cell ${on ? "on" : ""}">
+      <div class="nb-nama">${n.nama}</div>
+      <div class="nb-desc">${n.desc}</div>
+      ${on ? '<div class="nb-here">▲ Posisi Anda</div>' : ''}
+    </div>`;
+  });
+
+  html += `</div>
+      <div class="nb-xaxis">KOMPETENSI →</div>
+    </div>
+  </div>`;
+
+  wrap.innerHTML = html;
+}
+
+function renderPembahasan(rec){
+  const bank = rec.bank;
+  const jw = rec.jawaban;
+  let html = "";
+
+  MODULES.forEach((m, mi) => {
+    const items = bank[m.key] || [];
+    html += `<div class="card">
+      <h3>Modul ${mi + 1}: ${esc(m.nama)}</h3>
+      <p class="muted mini">${items.length} soal · ${m.durasi} menit</p>`;
+
+    items.forEach((it, i) => {
+      const pilih = jw[m.key] ? jw[m.key][it.id] : null;
+      const maxItem = (it.opsi || []).reduce((a, o) => Math.max(a, Number(o.skor) || 0), 0);
+
+      html += `<div class="rev-item">
+        <div class="rev-q"><span class="rev-no">${i + 1}</span><div>${esc(it.teks)}</div></div>
+        <div class="rev-opts">`;
+
+      (it.opsi || []).forEach(o => {
+        let cls = "";
+        let badge = "";
+        if(m.key === "preferensi_karier"){
+          badge = `<span class="badge dim">${esc(o.dimensi || "-")}</span>`;
+          if(pilih === o.kode) cls = "chosen";
+        }else{
+          badge = `<span class="badge">skor ${Number(o.skor) || 0}</span>`;
+          if(maxItem > 0 && Number(o.skor) === maxItem) cls = "key";
+          if(pilih === o.kode) cls += " chosen";
+        }
+        const tag = (pilih === o.kode) ? '<span class="tag-user">Jawaban Anda</span>' : '';
+        html += `<div class="rev-opt ${cls}">
+          <b>${esc(o.kode)}.</b> <span>${esc(o.teks)}</span> ${badge} ${tag}
+        </div>`;
+      });
+
+      html += `</div>`;
+      const status = pilih
+        ? `<span style="color:#166534;font-weight:700">Dijawab: ${esc(pilih)}</span>`
+        : `<span style="color:#991B1B;font-weight:700">Tidak dijawab</span>`;
+      html += `<div class="rev-pembahasan"><b>Status:</b> ${status}` +
+              (it.pembahasan ? `<br><b>Pembahasan:</b> ${esc(it.pembahasan)}` : "") +
+              `</div>`;
+      html += `</div>`;
+    });
+
+    html += `</div>`;
+  });
+
+  document.getElementById("panel-pembahasan").innerHTML = html;
+}
+
+/* =====================================================================
+   12. MODAL & KONFIRMASI
+   ===================================================================== */
+function bukaModal(id){ document.getElementById(id).classList.remove("hidden"); }
+function tutupModal(id){ document.getElementById(id).classList.add("hidden"); }
+
+function konfirmasi(judul, pesan, okLabel, cb){
+  document.getElementById("konf-judul").textContent = judul;
+  document.getElementById("konf-pesan").textContent = pesan;
+  document.getElementById("konf-ok").textContent = okLabel || "Ya, Lanjutkan";
+  konfirmasiCallback = cb;
+  bukaModal("modal-konfirmasi");
+}
+
+/* =====================================================================
+   13. IMPORT / EXPORT JSON
+   ===================================================================== */
+function importJSON(text){
+  let data;
+  try{
+    data = JSON.parse(text);
+  }catch(err){
+    toast("JSON tidak valid:\n" + err.message, "error");
+    return;
+  }
+  if(typeof data !== "object" || data === null || Array.isArray(data)){
+    toast("Struktur JSON harus berupa objek dengan key: potensi, mansoskul, literasi_digital, preferensi_karier.", "error");
+    return;
+  }
+
+  const custom = muatCustom();
+  let total = 0, ditolak = 0;
+
+  KEYS.forEach(k => {
+    if(!Array.isArray(data[k])) return;
+    data[k].forEach(item => {
+      if(!item || !Array.isArray(item.opsi) || item.opsi.length < 2){
+        ditolak++;
+        return;
+      }
+      custom[k].push(normalisasiItem(item, k));
+      total++;
+    });
+  });
+
+  if(total === 0){
+    toast("Tidak ada soal valid yang ditemukan.\nPastikan setiap item memiliki properti 'teks' dan array 'opsi' (minimal 2 opsi).", "error");
+    return;
+  }
+
+  simpanCustom(custom);
+  updateStatBank();
+document.getElementById("ta-json").value = "";
+tutupModal("modal-bank");
+toast(`Berhasil menambahkan ${total} soal ke bank soal.` + (ditolak ? `\n(${ditolak} item ditolak karena tidak valid.)` : ""), "success");
+}
+
+function unduhJSON(obj, namaFile){
+  const blob = new Blob([JSON.stringify(obj, null, 2)], {type:"application/json"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = namaFile;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+/* =====================================================================
+   13b. RENDER HALAMAN TATA TERTIB
+   ===================================================================== */
+function renderRules(){
+  if(!sesi) return;
+  const p = sesi.peserta;
+
+  document.getElementById("rules-peserta").innerHTML =
+    `<b>${esc(p.nama)}</b><br>NIP ${esc(p.nip)} · ${esc(p.instansi)}<br>Jenjang: ${esc(p.jenjang)}`;
+
+  const bank = getBank();
+  document.getElementById("rules-modul").innerHTML = MODULES.map((m, i) => `
+    <div class="modul-card">
+      <span class="mc-no">MODUL ${i + 1}</span>
+      <h4 style="margin:6px 0 4px">${esc(m.nama)}</h4>
+      <p>${esc(m.deskripsi)}</p>
+      <div class="mc-meta">
+        <span>⏱ ${m.durasi} menit</span>
+        <span>📝 ${bank[m.key].length} soal</span>
+      </div>
+    </div>
+  `).join("");
+}
+
+/* =====================================================================
+   14b. REAL-TIME CLOCK (hari, tanggal, jam)
+   ===================================================================== */
+function tickRealtimeClock(){
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2,"0");
+  const mm = String(now.getMinutes()).padStart(2,"0");
+  const ss = String(now.getSeconds()).padStart(2,"0");
+
+  const HARI  = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
+  const BULAN = ["Januari","Februari","Maret","April","Mei","Juni",
+                 "Juli","Agustus","September","Oktober","November","Desember"];
+
+  const t = document.getElementById("rc-time");
+  const d = document.getElementById("rc-date");
+  if(t) t.textContent = hh + ":" + mm + ":" + ss;
+  if(d) d.textContent = HARI[now.getDay()] + ", " + now.getDate() + " " +
+                        BULAN[now.getMonth()] + " " + now.getFullYear();
+}
+
+/* =====================================================================
+   14c. TOAST NOTIFICATIONS (pengganti alert)
+   ===================================================================== */
+function toast(msg, type, durasi){
+  type = type || "info";
+  durasi = durasi || (type === "error" ? 7000 : 4500);
+  const icons = { success:"✅", error:"⚠️", warning:"⚠️", info:"ℹ️" };
+  const container = document.getElementById("toast-container");
+  if(!container) return;
+
+  // Batasi maksimal 4 toast sekaligus di layar
+  while(container.children.length >= 4){
+    container.firstChild.remove();
+  }
+
+  const el = document.createElement("div");
+  el.className = "toast " + type;
+  el.setAttribute("role", "status");
+  el.innerHTML =
+    `<span class="toast-icon">${icons[type] || "ℹ️"}</span>` +
+    `<span class="toast-msg">${esc(msg).replace(/\n/g, "<br>")}</span>`;
+  container.appendChild(el);
+
+  let timer;
+  const remove = () => {
+    clearTimeout(timer);
+    el.classList.add("hide");
+    setTimeout(() => el.remove(), 220);
+  };
+  el.addEventListener("click", remove);
+  timer = setTimeout(remove, durasi);
+}
+
+
+/* =====================================================================
+   14d. GENERATOR NIP ACAK (18 digit, format realistis)
+   ===================================================================== */
+function generateNIP(){
+  const pad = (n, len) => String(n).padStart(len, "0");
+  const rnd = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
+
+  // 8 digit: tanggal lahir (YYYYMMDD), tahun 1960–2000
+  const birthYear  = rnd(1960, 2000);
+  const birthMonth = rnd(1, 12);
+  const birthDay   = rnd(1, 28);
+
+  // 6 digit: TMT (YYYYMM), sekitar 20–25 tahun setelah lahir
+  const tmtYear  = birthYear + rnd(20, 25);
+  const tmtMonth = rnd(1, 12);
+
+  // 3 digit: nomor urut pegawai
+  const seq = rnd(1, 999);
+
+  // 1 digit: kode jenis kelamin (1 = L, 2 = P)
+  const gender = Math.random() < 0.5 ? 1 : 2;
+
+  return pad(birthYear, 4) + pad(birthMonth, 2) + pad(birthDay, 2)
+       + pad(tmtYear, 4)  + pad(tmtMonth, 2)
+       + pad(seq, 3)
+       + gender;
+}
+
+
+/* =====================================================================
+   14e. PENGATURAN WAKTU SUBTES
+   ===================================================================== */
+function muatPengaturanWaktu(){
+  const def = {potensi:15, mansoskul:15, literasi_digital:10, preferensi_karier:10};
+  try{
+    const raw = localStorage.getItem(LS_WAKTU);
+    if(!raw) return def;
+    const d = JSON.parse(raw);
+    KEYS.forEach(k => {
+      const v = Number(d[k]);
+      if(Number.isFinite(v) && v >= 1 && v <= 180 && Math.floor(v) === v){
+        def[k] = v;
+      }
+    });
+  }catch(e){}
+  return def;
+}
+function simpanPengaturanWaktu(obj){
+  try{ localStorage.setItem(LS_WAKTU, JSON.stringify(obj)); }catch(e){}
+}
+function terapkanPengaturanWaktu(){
+  const w = muatPengaturanWaktu();
+  MODULES.forEach(m => { m.durasi = w[m.key]; });
+}
+
+
+/* =====================================================================
+   14. INIT & EVENT BINDING
+   ===================================================================== */
+function init(){
+  /* --- real-time clock --- */
+  tickRealtimeClock();
+  setInterval(tickRealtimeClock, 1000);
+
+  /* --- copyright year --- */
+  document.getElementById("copy-year").textContent = new Date().getFullYear();
+
+  updateStatBank();
+
+  /* --- terapkan pengaturan waktu tersimpan ke MODULES --- */
+  terapkanPengaturanWaktu();
+
+  /* --- hint template --- */
+  document.getElementById("hint-json").textContent = TEMPLATE_JSON;
+
+  /* --- resume banner --- */
+  const banner = document.getElementById("resume-banner");
+  let sesiTersimpan = null;
+  try{
+    const raw = localStorage.getItem(LS_SESI);
+    if(raw){
+      const s = JSON.parse(raw);
+      if(s && s.peserta && !s.selesai) sesiTersimpan = s;
+    }
+  }catch(e){}
+
+  const adaHasil = !!localStorage.getItem(LS_HASIL);
+
+  if(sesiTersimpan || adaHasil){
+    let isi = "";
+    if(sesiTersimpan){
+      isi += `<div><b>Sesi ujian belum selesai</b> — ${esc(sesiTersimpan.peserta.nama)}
+              (Modul ${sesiTersimpan.modulAktif + 1})</div>
+              <button class="btn btn-primary" id="btn-resume" type="button">Lanjutkan Sesi</button>`;
+    }else{
+      isi += `<div><b>Ada laporan hasil terakhir</b> tersimpan di perangkat ini.</div>
+              <button class="btn btn-primary" id="btn-lihat-hasil" type="button">Lihat Hasil Terakhir</button>`;
+    }
+    banner.innerHTML = isi;
+  banner.classList.remove("hidden");
+
+  // Tampilkan tombol "Mulai Baru / Reset Sesi" karena ada data tersimpan
+  document.getElementById("btn-reset-sesi").classList.remove("hidden");
+
+    const bResume = document.getElementById("btn-resume");
+    if(bResume){
+      bResume.addEventListener("click", () => {
+        sesi = sesiTersimpan;
+        if(sesi.deadline == null){
+          // Sesi dibuat tapi ujian belum dimulai → tampilkan tata tertib
+          renderRules();
+          show("screen-rules");
+        }else{
+          show("screen-exam");
+          renderExam();
+          mulaiTimer();
+        }
+      });
+    }
+    const bLihat = document.getElementById("btn-lihat-hasil");
+    if(bLihat){
+      bLihat.addEventListener("click", () => {
+        try{
+          const rec = JSON.parse(localStorage.getItem(LS_HASIL));
+          tampilkanHasil(rec);
+        }catch(e){ toast("Gagal memuat hasil terakhir.", "error"); }
+      });
+    }
+  }
+
+  /* --- form login --- */
+  document.getElementById("form-login").addEventListener("submit", ev => {
+    ev.preventDefault();
+    const nama = document.getElementById("in-nama").value.trim();
+    const nip = document.getElementById("in-nip").value.trim();
+    const instansi = document.getElementById("in-instansi").value.trim();
+    const jenjang = document.getElementById("in-jenjang").value;
+
+    if(nama.length < 3){ toast("Nama lengkap minimal 3 karakter.", "error"); return; }
+    if(!/^\d{18}$/.test(nip)){ toast("NIP harus terdiri atas tepat 18 digit angka.", "error"); return; }
+    if(instansi.length < 3){ toast("Instansi/Unit kerja minimal 3 karakter.", "error"); return; }
+
+    sesi = sesiBaru({nama, nip, instansi, jenjang});
+    simpanSesi();
+    renderRules();
+    show("screen-rules");
+  });
+
+    /* --- acak NIP --- */
+  document.getElementById("btn-acak-nip").addEventListener("click", () => {
+    const inp = document.getElementById("in-nip");
+    inp.value = generateNIP();
+    inp.focus();
+  });
+
+  /* --- tombol bank soal --- */
+  document.getElementById("btn-bank").addEventListener("click", () => {
+    document.getElementById("ta-json").value = "";
+    bukaModal("modal-bank");
+  });
+
+  /* --- pengaturan waktu subtes --- */
+document.getElementById("btn-pengaturan-waktu").addEventListener("click", () => {
+  const w = muatPengaturanWaktu();
+  KEYS.forEach(k => {
+    const inp = document.getElementById("waktu-" + k);
+    if(inp) inp.value = w[k];
+  });
+  bukaModal("modal-waktu");
+});
+
+document.getElementById("btn-reset-waktu").addEventListener("click", () => {
+  const def = {potensi:15, mansoskul:15, literasi_digital:10, preferensi_karier:10};
+  KEYS.forEach(k => {
+    const inp = document.getElementById("waktu-" + k);
+    if(inp) inp.value = def[k];
+  });
+});
+
+document.getElementById("btn-simpan-waktu").addEventListener("click", () => {
+  const hasil = {};
+  for(const k of KEYS){
+    const inp = document.getElementById("waktu-" + k);
+    const v = Number(inp.value);
+    if(!Number.isFinite(v) || v < 1 || v > 180 || Math.floor(v) !== v){
+      toast("Durasi setiap subtes harus bilangan bulat 1–180 menit.", "error");
+      inp.focus();
+      return;
+    }
+    hasil[k] = v;
+  }
+  simpanPengaturanWaktu(hasil);
+  terapkanPengaturanWaktu();
+  tutupModal("modal-waktu");
+  toast("Pengaturan waktu subtes berhasil disimpan. Berlaku untuk sesi ujian berikutnya.", "success");
+});
+
+document.getElementById("btn-reset-sesi").addEventListener("click", () => {
+  konfirmasi(
+    "Mulai Baru / Reset Sesi",
+    "Seluruh data sesi dan laporan hasil tersimpan akan dihapus dari perangkat ini. Bank soal tambahan tetap tersimpan. Lanjutkan?",
+    "Ya, Mulai Baru",
+    () => {
+      try{ localStorage.removeItem(LS_HASIL); }catch(e){}
+      hapusSesiLS();
+      sesi = null;
+      hasilRecord = null;
+      if(timerInterval){ clearInterval(timerInterval); timerInterval = null; }
+      location.reload();
+    }
+  );
+});
+
+
+  /* --- export / hapus custom --- */
+  document.getElementById("btn-export-all").addEventListener("click", () => {
+    unduhJSON(getBank(), "bank-soal-proasn-lengkap.json");
+  });
+  document.getElementById("btn-export-custom").addEventListener("click", () => {
+    unduhJSON(muatCustom(), "bank-soal-proasn-tambahan.json");
+  });
+  document.getElementById("btn-hapus-custom").addEventListener("click", () => {
+    konfirmasi("Hapus Soal Tambahan",
+      "Seluruh soal tambahan (hasil import) akan dihapus. Soal bawaan tidak terpengaruh.",
+      "Ya, Hapus", () => {
+        simpanCustom({potensi:[], mansoskul:[], literasi_digital:[], preferensi_karier:[]});
+        updateStatBank();
+        toast("Soal tambahan berhasil dihapus.", "success");
+      });
+  });
+
+  /* --- file import --- */
+  document.getElementById("btn-pilih-file").addEventListener("click", () => {
+    document.getElementById("file-json").click();
+  });
+  document.getElementById("file-json").addEventListener("change", ev => {
+    const f = ev.target.files && ev.target.files[0];
+    if(!f) return;
+    const reader = new FileReader();
+    reader.onload = e => importJSON(e.target.result);
+    reader.readAsText(f, "UTF-8");
+    ev.target.value = "";
+  });
+  document.getElementById("btn-import-teks").addEventListener("click", () => {
+    const txt = document.getElementById("ta-json").value.trim();
+    if(!txt){ toast("Tempelkan kode JSON terlebih dahulu.", "warning", 3500); return; }
+    importJSON(txt);
+  });
+
+  /* --- rules: mulai ujian --- */
+  document.getElementById("btn-mulai-ujian").addEventListener("click", () => {
+    startModule(0);
+  });
+
+  /* --- exam buttons --- */
+  document.getElementById("btn-prev").addEventListener("click", () => {
+    const m = MODULES[sesi.modulAktif];
+    const qi = sesi.soalAktif[m.key];
+    if(qi > 0){
+      sesi.soalAktif[m.key] = qi - 1;
+      simpanSesi();
+      renderExam();
+    }
+  });
+
+  document.getElementById("btn-ragu").addEventListener("click", () => {
+    const m = MODULES[sesi.modulAktif];
+    const items = getBank()[m.key];
+    const item = items[sesi.soalAktif[m.key]];
+    if(sesi.ragu[m.key][item.id]){
+      delete sesi.ragu[m.key][item.id];
+    }else{
+      sesi.ragu[m.key][item.id] = true;
+    }
+    simpanSesi();
+    renderNav();
+    updateRaguBtn();
+  });
+
+  document.getElementById("btn-next").addEventListener("click", () => {
+    const m = MODULES[sesi.modulAktif];
+    const items = getBank()[m.key];
+    const qi = sesi.soalAktif[m.key];
+    simpanSesi();
+    if(qi < items.length - 1){
+      sesi.soalAktif[m.key] = qi + 1;
+      simpanSesi();
+      renderExam();
+    }else{
+      konfirmasi("Selesai Subtes Ini",
+        "Anda berada pada soal terakhir. Subtes ini akan ditutup dan Anda tidak dapat kembali lagi. Lanjutkan?",
+        "Ya, Selesai", () => lanjutModul());
+    }
+  });
+
+  document.getElementById("btn-selesai-subtes").addEventListener("click", () => {
+    const m = MODULES[sesi.modulAktif];
+    const jw = sesi.jawaban[m.key];
+    const items = getBank()[m.key];
+    const belum = items.filter(it => !jw[it.id]).length;
+    konfirmasi("Selesai Subtes Ini",
+      `Masih ada ${belum} soal belum dijawab pada subtes ini. Setelah ditutup, Anda tidak dapat kembali. Lanjutkan?`,
+      "Ya, Selesai", () => lanjutModul());
+  });
+
+  /* --- konfirmasi modal --- */
+  document.getElementById("konf-ok").addEventListener("click", () => {
+    tutupModal("modal-konfirmasi");
+    const cb = konfirmasiCallback;
+    konfirmasiCallback = null;
+    if(typeof cb === "function") cb();
+  });
+  document.getElementById("konf-batal").addEventListener("click", () => {
+    konfirmasiCallback = null;
+    tutupModal("modal-konfirmasi");
+  });
+
+  /* --- tutup modal via data-close / backdrop --- */
+  document.querySelectorAll("[data-close]").forEach(b => {
+    b.addEventListener("click", () => {
+      const m = b.closest(".modal-backdrop");
+      if(m) m.classList.add("hidden");
+    });
+  });
+  document.querySelectorAll(".modal-backdrop").forEach(bd => {
+    bd.addEventListener("click", ev => {
+      if(ev.target === bd && bd.id !== "modal-konfirmasi") bd.classList.add("hidden");
+    });
+  });
+
+  /* --- tabs hasil --- */
+  document.querySelectorAll(".tab").forEach(t => {
+    t.addEventListener("click", () => {
+      document.querySelectorAll(".tab").forEach(x => x.classList.toggle("active", x === t));
+      const target = t.dataset.tab;
+      document.getElementById("panel-ringkasan").classList.toggle("hidden", target !== "ringkasan");
+      document.getElementById("panel-pembahasan").classList.toggle("hidden", target !== "pembahasan");
+    });
+  });
+
+  /* --- cetak & reset --- */
+  document.getElementById("btn-print").addEventListener("click", () => {
+    document.getElementById("panel-ringkasan").classList.remove("hidden");
+    document.getElementById("panel-pembahasan").classList.remove("hidden");
+    setTimeout(() => window.print(), 120);
+  });
+
+  document.getElementById("btn-reset").addEventListener("click", () => {
+    konfirmasi("Reset / Ulangi Ujian",
+      "Seluruh data sesi dan laporan hasil akan dihapus dari perangkat ini. Bank soal tambahan tetap tersimpan. Lanjutkan?",
+      "Ya, Reset", () => {
+        try{ localStorage.removeItem(LS_HASIL); }catch(e){}
+        hapusSesiLS();
+        sesi = null;
+        hasilRecord = null;
+        if(timerInterval){ clearInterval(timerInterval); timerInterval = null; }
+        location.reload();
+      });
+  });
+
+  /* --- sebelum meninggalkan halaman --- */
+  window.addEventListener("beforeunload", () => {
+    if(sesi && !sesi.selesai) simpanSesi();
+  });
+}
+
+document.addEventListener("DOMContentLoaded", init);
+</script>
+<footer id="copyright" class="no-print">
+  ©<span id="copy-year"></span> Pinuspixel. All rights reserved.
+</footer>
+</body>
+</html>
