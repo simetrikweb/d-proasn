@@ -313,15 +313,16 @@ ul.rules li{margin-bottom:8px}
   color: #fff;
   padding: 0 20px;
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-start;
+  gap: 18px;
   align-items: center;
   box-shadow: 0 2px 10px rgba(15,44,89,.25);
   font-size: .85rem;
 }
 #realtime-clock .rc-time{
   font-family: ui-monospace, Consolas, "Courier New", monospace;
-  font-size: 1.05rem;
-  font-weight: 800;
+  font-size: .82rem;
+  opacity: .9;
   letter-spacing: 1.2px;
 }
 #realtime-clock .rc-date{
@@ -333,6 +334,7 @@ ul.rules li{margin-bottom:8px}
   #realtime-clock{
     height: 36px;
     padding: 0 12px;
+    gap: 10px;
   }
   #realtime-clock .rc-time{ font-size: .92rem; }
   #realtime-clock .rc-date{ font-size: .7rem; }
@@ -403,8 +405,8 @@ ul.rules li{margin-bottom:8px}
 <body>
 <!-- Real-time clock (tambahan) -->
 <div id="realtime-clock" class="no-print" aria-live="polite">
-  <div class="rc-time" id="rc-time">--:--:--</div>
   <div class="rc-date" id="rc-date">Memuat…</div>
+  <div class="rc-time" id="rc-time">--:--:--</div>
 </div>  
 
 <div id="toast-container" aria-live="polite"></div>
@@ -430,9 +432,12 @@ ul.rules li{margin-bottom:8px}
         <label>Nama Lengkap
           <input id="in-nama" type="text" required autocomplete="off" placeholder="Contoh: Andi Prasetyo, S.Kom.">
         </label>
-        <label>NIP (18 digit)
-          <input id="in-nip" type="text" inputmode="numeric" maxlength="18" required autocomplete="off" placeholder="Contoh: 199001012015011001">
-        </label>
+<label>NIP (18 digit)
+  <div style="display:flex;gap:8px;margin-top:6px">
+    <input id="in-nip" type="text" inputmode="numeric" maxlength="18" required autocomplete="off" placeholder="Contoh: 199001012015011001" style="margin-top:0">
+    <button type="button" id="btn-acak-nip" class="btn btn-ghost" title="Acak NIP" style="padding:0 14px;flex:none">🎲</button>
+  </div>
+</label>
         <label>Instansi / Unit Kerja
           <input id="in-instansi" type="text" required autocomplete="off" placeholder="Contoh: Dinas Pendidikan Kabupaten Sleman">
         </label>
@@ -1686,6 +1691,34 @@ function toast(msg, type, durasi){
 
 
 /* =====================================================================
+   14d. GENERATOR NIP ACAK (18 digit, format realistis)
+   ===================================================================== */
+function generateNIP(){
+  const pad = (n, len) => String(n).padStart(len, "0");
+  const rnd = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
+
+  // 8 digit: tanggal lahir (YYYYMMDD), tahun 1960–2000
+  const birthYear  = rnd(1960, 2000);
+  const birthMonth = rnd(1, 12);
+  const birthDay   = rnd(1, 28);
+
+  // 6 digit: TMT (YYYYMM), sekitar 20–25 tahun setelah lahir
+  const tmtYear  = birthYear + rnd(20, 25);
+  const tmtMonth = rnd(1, 12);
+
+  // 3 digit: nomor urut pegawai
+  const seq = rnd(1, 999);
+
+  // 1 digit: kode jenis kelamin (1 = L, 2 = P)
+  const gender = Math.random() < 0.5 ? 1 : 2;
+
+  return pad(birthYear, 4) + pad(birthMonth, 2) + pad(birthDay, 2)
+       + pad(tmtYear, 4)  + pad(tmtMonth, 2)
+       + pad(seq, 3)
+       + gender;
+}
+
+/* =====================================================================
    14. INIT & EVENT BINDING
    ===================================================================== */
 function init(){
@@ -1773,6 +1806,13 @@ function init(){
     simpanSesi();
     renderRules();
     show("screen-rules");
+  });
+
+    /* --- acak NIP --- */
+  document.getElementById("btn-acak-nip").addEventListener("click", () => {
+    const inp = document.getElementById("in-nip");
+    inp.value = generateNIP();
+    inp.focus();
   });
 
   /* --- tombol bank soal --- */
