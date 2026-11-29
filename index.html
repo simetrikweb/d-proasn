@@ -1176,9 +1176,10 @@ function tickTimer(){
   const sisa = Math.max(0, sesi.deadline - Date.now());
   const el = document.getElementById("timer");
   if(el){
-    const mm = String(Math.floor(sisa/60000)).padStart(2,"0");
+    const hh = String(Math.floor(sisa/3600000)).padStart(2,"0");
+    const mm = String(Math.floor((sisa%3600000)/60000)).padStart(2,"0");
     const ss = String(Math.floor((sisa%60000)/1000)).padStart(2,"0");
-    el.textContent = mm + ":" + ss;
+    el.textContent = hh + ":" + mm + ":" + ss;
     el.classList.toggle("warning", sisa < 120000);
   }
   if(sisa <= 0){
