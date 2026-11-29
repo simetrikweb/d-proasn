@@ -616,28 +616,32 @@ ul.rules li{margin-bottom:8px}
 </div>
 
 <div class="modal-backdrop hidden" id="modal-waktu">
-  <div class="modal" style="max-width:520px">
+  <div class="modal" style="max-width:560px">
     <h3>Pengaturan Waktu Subtes</h3>
-    <p class="muted mini">Atur durasi pengerjaan (dalam menit) untuk masing-masing subtes. Pengaturan diterapkan pada sesi ujian berikutnya. Rentang: 1–180 menit.</p>
+    <p class="muted mini">Kosongkan input untuk memakai waktu <b>otomatis (14 detik × jumlah soal)</b>. Isi angka (menit, 1–180) untuk override manual.</p>
 
-    <div style="display:grid;gap:12px;margin-top:14px">
+    <div style="display:grid;gap:14px;margin-top:14px">
       <label>Modul 1 — Tes Potensi
         <input type="number" id="waktu-potensi" class="waktu-input" min="1" max="180" step="1" inputmode="numeric">
+        <span class="mini muted" id="auto-potensi"></span>
       </label>
       <label>Modul 2 — Mansoskul
         <input type="number" id="waktu-mansoskul" class="waktu-input" min="1" max="180" step="1" inputmode="numeric">
+        <span class="mini muted" id="auto-mansoskul"></span>
       </label>
       <label>Modul 3 — Literasi Digital
         <input type="number" id="waktu-literasi_digital" class="waktu-input" min="1" max="180" step="1" inputmode="numeric">
+        <span class="mini muted" id="auto-literasi_digital"></span>
       </label>
       <label>Modul 4 — Preferensi Karier
         <input type="number" id="waktu-preferensi_karier" class="waktu-input" min="1" max="180" step="1" inputmode="numeric">
+        <span class="mini muted" id="auto-preferensi_karier"></span>
       </label>
     </div>
 
     <div class="btn-row" style="margin-top:16px">
       <button class="btn btn-primary" id="btn-simpan-waktu" type="button">Simpan Pengaturan</button>
-      <button class="btn btn-ghost" id="btn-reset-waktu" type="button">Kembalikan Default</button>
+      <button class="btn btn-ghost" id="btn-reset-waktu" type="button">Semua Otomatis</button>
       <button class="btn btn-ghost" data-close type="button">Tutup</button>
     </div>
   </div>
@@ -1193,7 +1197,9 @@ function mulaiTimer(){
    ===================================================================== */
 function startModule(i){
   sesi.modulAktif = i;
-  sesi.deadline = Date.now() + MODULES[i].durasi * 60000;
+  const jumlahSoal = (getBank()[MODULES[i].key] || []).length;
+  const durasiDetik = getDurasiDetik(MODULES[i].key, jumlahSoal);
+  sesi.deadline = Date.now() + durasiDetik * 1000;
   simpanSesi();
   show("screen-exam");
   renderExam();
@@ -1539,7 +1545,7 @@ function renderPembahasan(rec){
     const items = bank[m.key] || [];
     html += `<div class="card">
       <h3>Modul ${mi + 1}: ${esc(m.nama)}</h3>
-      <p class="muted mini">${items.length} soal · ${m.durasi} menit</p>`;
+      <p class="muted mini">${items.length} soal · ${formatDurasiDetik(getDurasiDetik(m.key, items.length))}</p>`;
 
     items.forEach((it, i) => {
       const pilih = jw[m.key] ? jw[m.key][it.id] : null;
@@ -1662,14 +1668,16 @@ function renderRules(){
     `<b>${esc(p.nama)}</b><br>NIP ${esc(p.nip)} · ${esc(p.instansi)}<br>Jenjang: ${esc(p.jenjang)}`;
 
   const bank = getBank();
+  const _pw = muatPengaturanWaktu();
   document.getElementById("rules-modul").innerHTML = MODULES.map((m, i) => `
     <div class="modul-card">
       <span class="mc-no">MODUL ${i + 1}</span>
       <h4 style="margin:6px 0 4px">${esc(m.nama)}</h4>
       <p>${esc(m.deskripsi)}</p>
       <div class="mc-meta">
-        <span>⏱ ${m.durasi} menit</span>
+        <span>⏱ ${formatDurasiDetik(getDurasiDetik(m.key, bank[m.key].length, _pw))}</span>
         <span>📝 ${bank[m.key].length} soal</span>
+        <span>${_pw[m.key] ? "manual" : "14 detik/soal"}</span>
       </div>
     </div>
   `).join("");
@@ -1762,19 +1770,19 @@ function generateNIP(){
    14e. PENGATURAN WAKTU SUBTES
    ===================================================================== */
 function muatPengaturanWaktu(){
-  const def = {potensi:15, mansoskul:15, literasi_digital:10, preferensi_karier:10};
   try{
     const raw = localStorage.getItem(LS_WAKTU);
-    if(!raw) return def;
+    if(!raw) return {};
     const d = JSON.parse(raw);
+    const out = {};
     KEYS.forEach(k => {
       const v = Number(d[k]);
       if(Number.isFinite(v) && v >= 1 && v <= 180 && Math.floor(v) === v){
-        def[k] = v;
+        out[k] = v;
       }
     });
-  }catch(e){}
-  return def;
+    return out;
+  }catch(e){ return {}; }
 }
 function simpanPengaturanWaktu(obj){
   try{ localStorage.setItem(LS_WAKTU, JSON.stringify(obj)); }catch(e){}
@@ -1784,6 +1792,21 @@ function terapkanPengaturanWaktu(){
   MODULES.forEach(m => { m.durasi = w[m.key]; });
 }
 
+
+function getDurasiDetik(key, jumlahSoal, pw){
+  const p = pw || muatPengaturanWaktu();
+  const manualMenit = p[key];
+  if(manualMenit) return manualMenit * 60;         // manual override
+  return Math.max(14, jumlahSoal * 14);            // otomatis: 14 detik/soal
+}
+function formatDurasiDetik(detik){
+  detik = Math.round(Number(detik) || 0);
+  const m = Math.floor(detik / 60);
+  const s = detik % 60;
+  if(m === 0) return s + " detik";
+  if(s === 0) return m + " menit";
+  return m + " menit " + s + " detik";
+}
 
 /* =====================================================================
    14. INIT & EVENT BINDING
@@ -1797,9 +1820,6 @@ function init(){
   document.getElementById("copy-year").textContent = new Date().getFullYear();
 
   updateStatBank();
-
-  /* --- terapkan pengaturan waktu tersimpan ke MODULES --- */
-  terapkanPengaturanWaktu();
 
   /* --- hint template --- */
   document.getElementById("hint-json").textContent = TEMPLATE_JSON;
@@ -1893,37 +1913,49 @@ function init(){
   /* --- pengaturan waktu subtes --- */
 document.getElementById("btn-pengaturan-waktu").addEventListener("click", () => {
   const w = muatPengaturanWaktu();
+  const bank = getBank();
   KEYS.forEach(k => {
     const inp = document.getElementById("waktu-" + k);
-    if(inp) inp.value = w[k];
+    const autoEl = document.getElementById("auto-" + k);
+    const jumlah = bank[k].length;
+    const autoDetik = Math.max(14, jumlah * 14);
+    if(inp){
+      inp.value = w[k] || "";
+      inp.placeholder = "Otomatis (" + Math.ceil(autoDetik/60) + " menit)";
+    }
+    if(autoEl){
+      autoEl.textContent = "Otomatis: " + formatDurasiDetik(autoDetik) + " untuk " + jumlah + " soal";
+    }
   });
   bukaModal("modal-waktu");
 });
 
 document.getElementById("btn-reset-waktu").addEventListener("click", () => {
-  const def = {potensi:15, mansoskul:15, literasi_digital:10, preferensi_karier:10};
+  simpanPengaturanWaktu({});
   KEYS.forEach(k => {
     const inp = document.getElementById("waktu-" + k);
-    if(inp) inp.value = def[k];
+    if(inp) inp.value = "";
   });
+  toast("Semua modul diatur ke waktu otomatis (14 detik/soal).", "success");
 });
 
 document.getElementById("btn-simpan-waktu").addEventListener("click", () => {
   const hasil = {};
   for(const k of KEYS){
     const inp = document.getElementById("waktu-" + k);
-    const v = Number(inp.value);
+    const val = (inp.value || "").trim();
+    if(val === "") continue;
+    const v = Number(val);
     if(!Number.isFinite(v) || v < 1 || v > 180 || Math.floor(v) !== v){
-      toast("Durasi setiap subtes harus bilangan bulat 1–180 menit.", "error");
+      toast("Durasi harus bilangan bulat 1–180 menit, atau kosongkan untuk otomatis.", "error");
       inp.focus();
       return;
     }
     hasil[k] = v;
   }
   simpanPengaturanWaktu(hasil);
-  terapkanPengaturanWaktu();
   tutupModal("modal-waktu");
-  toast("Pengaturan waktu subtes berhasil disimpan. Berlaku untuk sesi ujian berikutnya.", "success");
+  toast("Pengaturan waktu subtes berhasil disimpan.", "success");
 });
 
 document.getElementById("btn-reset-sesi").addEventListener("click", () => {
